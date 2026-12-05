@@ -183,12 +183,12 @@
     {
       "storage": "r2",
       "name": "tail-sdk-installer-0.1.0.tar.gz",
-      "sha256": "fac5d9ec1c7709e5dd963c1d8df0d79bcc4dbb8901b50770f715f63cac028cac"
+      "sha256": "06243e3909a641ba72c26a2faf2733f2c90090939c7fd3c1bd95f05fff5784b3"
     },
     {
       "storage": "r2",
       "name": "bsp-rpi3.zip",
-      "sha256": "6fcda82451c9c7a5c4a5b475430fcd497f5eb8985c5180f2504fc33e1c900440"
+      "sha256": "fba4eb78b291cef86d2e8fd1a8dbf051463e6acc8178f30905b2a5b5d40c7272"
     }
   ],
   "store": {
