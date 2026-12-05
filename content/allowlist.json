@@ -169,13 +169,13 @@
       "storage": "r2",
       "name": "tail_qemu.rfs",
       "compress": true,
-      "sha256": "309be9f9d1eef743f3383c8a3b3d44e070fc1cd36194b48ef4db45ee0c12be0c"
+      "sha256": "f86bbd0c7d701355eccb1707c0aa75f0de3e2791bf07acb93acd6e8f7010f145"
     },
     {
       "storage": "r2",
       "name": "tail_disk.img",
       "compress": true,
-      "sha256": "81bc2720b72ca0d96d3274546696661db3fa5877a1656add7e3d26fb7ef7e3e7"
+      "sha256": "7645abec81cac94c1abcf902a98f8d53a02f0aa574427a98445df9603c354602"
     },
     {
       "path": "scripts/run_tailos_qemu.sh"
