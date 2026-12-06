@@ -1,0 +1,105 @@
+{
+  "platforms": [
+    {
+      "slug": "qemu",
+      "name": "QEMU",
+      "blurb": "TAIL OS on your own computer. No board, nothing to build.",
+      "needs": "A Linux computer",
+      "status": "ready",
+      "pages": [
+        {
+          "slug": "install",
+          "title": "Install",
+          "outcome": "QEMU installed, TAIL OS booted, and you know your way around its shell.",
+          "docs": [
+            "quick-start",
+            "qemu"
+          ]
+        },
+        {
+          "slug": "develop",
+          "title": "Development",
+          "outcome": "Nodes you wrote, running on TAIL OS: a counter, then the pieces of a small robot.",
+          "stages": [
+            {
+              "slug": "first-node",
+              "title": "Your first node",
+              "outcome": "A counter node running, and its topic read from the shell.",
+              "docs": [
+                "periodic-framework-python"
+              ]
+            },
+            {
+              "slug": "plan",
+              "title": "Plan the robot",
+              "outcome": "The robot drawn as nodes and topics, and a topic defined once.",
+              "docs": [
+                "periodic-framework-python"
+              ]
+            },
+            {
+              "slug": "build",
+              "title": "Build the robot",
+              "outcome": "A publisher, a node that reads two topics, and a node that publishes two.",
+              "docs": [
+                "periodic-framework-python"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "raspberry-pi-3",
+      "name": "Raspberry Pi 3",
+      "blurb": "TAIL OS on real hardware, with a serial console to the shell.",
+      "needs": "A Raspberry Pi 3",
+      "status": "ready",
+      "pages": [
+        {
+          "slug": "install",
+          "title": "Install",
+          "outcome": "An SD card built and flashed, the console wired, and the shell prompt on your Pi.",
+          "docs": [
+            "raspberry-pi-3",
+            "installation"
+          ]
+        },
+        {
+          "slug": "develop",
+          "title": "Development",
+          "outcome": "Nodes you wrote, running on your Pi: a counter, then a small three-node robot.",
+          "stages": [
+            {
+              "slug": "first-node",
+              "title": "Your first node",
+              "outcome": "A counter node running on your Pi, and its topic read from the shell.",
+              "docs": [
+                "periodic-framework-rust",
+                "raspberry-pi-3"
+              ]
+            },
+            {
+              "slug": "plan",
+              "title": "Plan the robot",
+              "outcome": "The three-node robot drawn out, and its topics defined once.",
+              "docs": [
+                "periodic-framework-rust",
+                "raspberry-pi-3"
+              ]
+            },
+            {
+              "slug": "build",
+              "title": "Build the robot",
+              "outcome": "Lidar, brake and drive written, then all three running on your Pi.",
+              "docs": [
+                "periodic-framework-rust",
+                "raspberry-pi-3"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

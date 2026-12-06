@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { RobotError, loadRobots, validateRobot } from './robots.mjs';
-import { renderRobotPage, renderStoreHome } from './render.mjs';
+import { renderCategoryPage, renderChooseHome, renderRobotPage, renderSellHome, renderStoreHome } from './render.mjs';
 
 const site = { origin: 'https://tailrobotics.com', version: 'v0.9.0', assets: '/assets/abc', buildId: 'abc' };
 
@@ -49,7 +49,12 @@ describe('validateRobot', () => {
     ['a photo that is not a path', { photos: ['photo.jpg'] }, /paths starting with/],
     ['no statement of what is included', { includes: undefined }, /includes must state/],
     ['an include left blank', { includes: { print: 'x', manual: '', parts: 'x', software: 'x' } }, /includes\.manual is required/],
-    ['a blank price', { price: ' ' }, /price must be text/],
+    ['a loop that is not a video file', { loop: '/robots/loops/x.gif' }, /loop must be a path/],
+    ['a loop on plain http', { loop: 'http://example.com/x.mp4' }, /loop must be a path/],
+    ['an illustration flag that is text', { illustration: 'yes' }, /illustration must be true or false/],
+    ['a part count of zero', { partCount: 0 }, /partCount must be a positive/],
+    ['a cost that is text', { costUsd: 'cheap' }, /costUsd must be a positive/],
+    ['an unknown soldering level', { soldering: 'lots' }, /soldering must be/],
     ['a listed robot with no review date', { reviewed: undefined }, /reviewed/],
     ['a listed robot with no safety stated', { safety: [] }, /must state its safety/],
   ])('refuses %s', (_name, overrides, message) => {
@@ -112,6 +117,16 @@ describe('robot pages', () => {
     expect(renderRobotPage({ site, robot: listing() })).toContain('class="robot-icon');
   });
 
+  it('plays a loop over its picture, and says when the picture is only an illustration', () => {
+    const looped = listing({ image: 'line-follower.svg', loop: 'https://downloads.tailrobotics.com/loops/line-follower.mp4' });
+    const card = renderStoreHome({ site, robots: [looped] });
+    expect(card).toContain('poster="/robots/images/line-follower.svg"');
+    expect(card).toMatch(/<video[^>]* muted loop playsinline preload="none"[^>]* data-loop>/);
+    expect(renderRobotPage({ site, robot: listing({ image: 'line-follower.svg' }) })).not.toContain('<video');
+    expect(renderRobotPage({ site, robot: listing({ illustration: true }) })).toContain('Animated illustration, not a photo or video of a built robot.');
+    expect(renderRobotPage({ site, robot: listing() })).not.toContain('Animated illustration');
+  });
+
   it('never links to the private repository', () => {
     const html = renderRobotPage({ site, robot: listing() }) + renderStoreHome({ site, robots: [listing()] });
     expect(html).not.toMatch(/github\.com\/cs253086/);
@@ -124,44 +139,72 @@ describe('robot pages', () => {
     expect(html).toContain('href="#box">Get this robot</a>');
   });
 
-  it('shows a price only when the listing has one', () => {
-    expect(renderRobotPage({ site, robot: listing() })).not.toContain('Price:');
-    expect(renderRobotPage({ site, robot: listing({ price: 'About $175' }) })).toContain('Price: About $175');
+  it('shows the cost only when the listing states one', () => {
+    expect(renderRobotPage({ site, robot: listing() })).not.toContain('About $');
+    expect(renderRobotPage({ site, robot: listing({ costUsd: 175 }) })).toContain('About $175');
   });
 });
 
 describe('store home', () => {
   const robots = [
-    listing(),
+    listing({ partCount: 13, soldering: 'none', costUsd: 175 }),
     listing({ slug: 'arm', name: 'Desk arm', category: 'Arms', featured: true }),
   ];
   const html = renderStoreHome({ site, robots });
 
-  it('opens on the featured robot, as the page heading', () => {
-    expect(html).toMatch(/<h1 id="hero-title">Desk arm<\/h1>/);
-    expect(html).toContain('href="/robots/arm/">Get this robot</a>');
+  it('uses the builder header: brand, Robots, How it works and a link across to selling, with no search box', () => {
+    expect(html).toContain('<span>TAIL</span><span class="brand-sub">Robots</span>');
+    expect(html).toContain('href="/robots/#how">How it works</a>');
+    expect(html).toContain('href="/sell/">Sell a robot</a>');
+    expect(html).not.toContain('hdr-cta');
+    expect(html).not.toContain('hdr-search');
   });
 
-  it('falls back to the first listed robot when none is featured', () => {
-    expect(renderStoreHome({ site, robots: [listing()] })).toMatch(/<h1 id="hero-title">Line follower<\/h1>/);
+  it('leads with the headline and the two ways in', () => {
+    expect(html).toContain('<h1 id="hero-title">Build a real robot this weekend.</h1>');
+    expect(html).toContain('href="#robots">Browse robots</a>');
+    expect(html).toContain('href="#how">See how it works</a>');
   });
 
-  it('shows one row per category, in the store order, with a robot only in its own', () => {
-    const headings = [...html.matchAll(/<h2 id="row-[a-z]+">([^<]+)<\/h2>/g)].map((m) => m[1]);
-    expect(headings).toEqual(['Mobile', 'Arms', 'Sensors', 'Drones', 'Education']);
-    const arms = html.slice(html.indexOf('id="row-arms"'), html.indexOf('id="row-sensors"'));
-    expect(arms).toContain('Desk arm');
-    expect(arms).not.toContain('Line follower');
+  it('features the featured robot, or the first listed one when none is', () => {
+    expect(html).toMatch(/store-feature" href="\/robots\/arm\/"/);
+    expect(renderStoreHome({ site, robots: [listing()] })).toMatch(/store-feature" href="\/robots\/line-follower\/"/);
   });
 
-  it('marks a category with no robot as coming soon instead of leaving it blank', () => {
-    expect(html).toContain('No Drones robots are listed yet.');
+  it('explains how it works in three numbered steps, with no claim about a simulator or a command that does not exist', () => {
+    expect(html).toContain('Three steps, in this order.');
+    expect(html.match(/class="store-step"/g)).toHaveLength(3);
+    expect(html).not.toMatch(/tail (new|flash|publish)/);
+    expect(html).not.toMatch(/simulat/i);
+  });
+
+  it('shows parts, soldering and cost on a card, and only what the listing states', () => {
+    expect(html).toContain('13 parts \u00b7 No soldering \u00b7 About $175');
+    expect(html.match(/robot-meta/g)).toHaveLength(1);
+  });
+
+  it('ends the grid with the invitation to list a robot', () => {
+    expect(html).toContain('Your robot here');
+  });
+
+  it('offers a chip only for a category that has a robot, each linking to its own page', () => {
+    const chips = [...html.matchAll(/class="chip-link" href="([^"]+)"/g)].map((m) => m[1]);
+    expect(chips).toEqual(['/robots/#robots', '/category/mobile/', '/category/arms/']);
+  });
+
+  it('builds a category page that lists only its own robots and marks its chip', () => {
+    const page = renderCategoryPage({ site, category: 'Arms', robots });
+    expect(page).toContain('<h1 id="robots-title">Arms robots</h1>');
+    expect(page).toContain('Desk arm');
+    expect(page).not.toContain('Line follower');
+    expect(page).toContain('href="/category/arms/" aria-current="page"');
   });
 
   it('is still a complete page with no robot listed', () => {
     const empty = renderStoreHome({ site, robots: [] });
-    expect(empty).toContain('<h1 id="hero-title">Robots you can build yourself.</h1>');
-    expect(empty.match(/robot-soon/g)).toHaveLength(5);
+    expect(empty).toContain('No robots are listed yet.');
+    expect(empty).toContain('Your robot here');
+    expect(empty).not.toContain('store-feature"');
   });
 
   it('promises the five things every listing carries', () => {
@@ -173,5 +216,56 @@ describe('store home', () => {
   it('keeps the CSP: no inline style, no script of its own', () => {
     expect(html).not.toMatch(/\sstyle="/);
     expect(html).not.toMatch(/<script(?![^>]*\bsrc=)/);
+  });
+});
+
+describe('the two sides of the store', () => {
+  const choose = renderChooseHome({ site });
+  const sell = renderSellHome({ site });
+
+  it('offers exactly two choices on the front page, each in the visitor\'s words', () => {
+    expect(choose.match(/class="choose-card"/g)).toHaveLength(2);
+    expect(choose).toContain('href="/robots/"');
+    expect(choose).toContain('Get a robot and build it');
+    expect(choose).toContain('href="/sell/"');
+    expect(choose).toContain('Develop a robot and sell it');
+  });
+
+  it('keeps the front page to the two choices: no navigation, no footer, no tab bar', () => {
+    expect(choose).not.toContain('<nav');
+    expect(choose).not.toContain('store-foot');
+    expect(choose).not.toContain('store-tabs');
+  });
+
+  it('gives the developer side its own header, with Learn TAIL, the way across and Publish', () => {
+    expect(sell).toContain('href="/learn/">Learn TAIL</a>');
+    expect(sell).toContain('href="/robots/">Get a robot</a>');
+    expect(sell).toMatch(/class="hdr-cta" href="mailto:support@tailrobotics.com[^"]*">Publish a robot<\/a>/);
+    expect(sell).toContain('<h1 id="sell-title">Develop a robot and sell it.</h1>');
+    expect(sell.match(/class="flow-step"/g)).toHaveLength(5);
+    expect(sell.match(/flow-later/g)).toHaveLength(1);
+    expect(sell).toContain('Payments are not open yet.');
+  });
+
+  it('promises no payment, payout or command that does not exist yet', () => {
+    expect(sell).toContain('Payments and payouts are not open yet');
+    expect(sell).not.toMatch(/tail (new|flash|publish)/);
+    expect(sell).not.toMatch(/simulat/i);
+    expect(sell).not.toMatch(/one command/);
+  });
+
+  it('explains the flow in a video that is not autoplayed, with no caption or heading of its own', () => {
+    expect(sell).toMatch(/<video controls preload="none"[^>]*poster="\/robots\/images\/sell-flow.png"/);
+    expect(sell).not.toMatch(/<video[^>]*autoplay/);
+    expect(sell).not.toContain('See the flow');
+    expect(sell).not.toContain('An animated explainer');
+    expect(sell).not.toContain('What a listing needs');
+  });
+
+  it('keeps the CSP on both pages', () => {
+    for (const page of [choose, sell]) {
+      expect(page).not.toMatch(/\sstyle="/);
+      expect(page).not.toMatch(/<script(?![^>]*\bsrc=)/);
+    }
   });
 });

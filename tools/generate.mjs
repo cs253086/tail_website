@@ -16,9 +16,10 @@ import { assertAllowlisted, assertNotLfsPointer, gzipDownload, rewriteLink, vali
 import { assertRedacted, compileRules, redact } from './redact.mjs';
 import { buildIndex } from './bm25.mjs';
 import { chunkMarkdown } from './chunk.mjs';
+import { lessons, loadPlatforms, verifyPlatform } from './tutorials.mjs';
 import { diagramFenceRule, diagramSources, renderDiagrams } from './diagram.mjs';
-import { renderAsk, renderDoc, renderDocsIndex, renderHome, renderNotFound, renderRedirects, renderRobotPage, renderStoreHome } from './render.mjs';
-import { loadRobots } from './robots.mjs';
+import { renderAsk, renderCategoryPage, renderChooseHome, renderDoc, renderDocsIndex, renderHome, renderNotFound, renderRedirects, renderLearnHome, renderRobotPage, renderSellHome, renderStageHub, renderStoreHome, renderTutorialPage } from './render.mjs';
+import { CATEGORIES, loadRobots } from './robots.mjs';
 import { sectionsFrom } from './sections.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -114,6 +115,7 @@ function makeRenderer(currentDocPath, headings) {
 // --- build -----------------------------------------------------------------
 
 const docs = [];
+const docText = {};
 const allChunks = [];
 const hash = createHash('sha256');
 hash.update(JSON.stringify(allowlist));
@@ -125,6 +127,7 @@ for (const entry of bySourcePath.values()) {
   const { text: markdown, hits } = redact(source, redactionRules);
   redactions.push(...hits.map((hit) => ({ ...hit, path: entry.path })));
   hash.update(entry.path).update(markdown);
+  docText[entry.slug] = markdown;
 
   const { chunks, headings } = chunkMarkdown(markdown, { docSlug: entry.slug, docTitle: entry.title });
   const md = makeRenderer(entry.path, headings);
@@ -148,6 +151,26 @@ for (const entry of bySourcePath.values()) {
 
   docs.push({ ...entry, sections, html });
   allChunks.push(...chunks);
+}
+
+// Tutorials are drawn from the same renderer as the documents, after the
+// documents they cite are read: every example line is checked against them.
+const platforms = loadPlatforms(join(ROOT, 'content', 'tutorials'));
+const readyPlatforms = platforms.filter((platform) => platform.status === 'ready');
+for (const platform of readyPlatforms) {
+  verifyPlatform(platform, docText);
+  platform.lessons = lessons(platform);
+  for (const page of platform.lessons) {
+    const file = `content/tutorials/${platform.slug}/${page.slug}.md`;
+    hash.update(`tutorial:${platform.slug}/${page.slug}`).update(page.markdown);
+    const { headings } = chunkMarkdown(page.markdown, { docSlug: `${platform.slug}-${page.slug}`, docTitle: page.title });
+    const md = makeRenderer(file, headings);
+    const tokens = md.parse(page.markdown, {});
+    const svgs = await renderDiagrams(diagramSources(tokens));
+    md.renderer.rules.fence = diagramFenceRule(svgs, md.renderer.rules.fence);
+    page.html = md.renderer.render(tokens, md.options, {});
+    assertRedacted(page.html, redactionRules, file);
+  }
 }
 
 // Assets are part of the build hash because the hash is what makes their
@@ -178,21 +201,37 @@ for (const doc of docs) {
 // Robot listings are read and checked before any page is written. Only listed
 // robots are returned; a draft is validated but never published.
 const robots = loadRobots(join(ROOT, 'content', 'robots'));
-// With the store on, the store is the home page; the documentation home is
-// what the site shows until a robot is ready to be listed.
+// With the store on, the home page offers its two sides (/robots/ to build,
+// /sell/ to develop); the documentation home is what the site shows until a
+// robot is ready to be listed.
 write(
   join(PUBLIC, 'index.html'),
-  storeEnabled ? renderStoreHome({ site, robots }) : renderHome({ site, docs, questions, home: allowlist.home ?? {} }),
+  storeEnabled ? renderChooseHome({ site }) : renderHome({ site, docs, questions, home: allowlist.home ?? {} }),
 );
 write(join(PUBLIC, '404.html'), renderNotFound({ site, docs }));
 write(join(PUBLIC, 'ask', 'index.html'), renderAsk({ site, docs, questions }));
 write(join(PUBLIC, 'docs', 'index.html'), renderDocsIndex({ site, docs }));
 if (storeEnabled) {
+  write(join(PUBLIC, 'robots', 'index.html'), renderStoreHome({ site, robots }));
+  write(join(PUBLIC, 'sell', 'index.html'), renderSellHome({ site }));
+  write(join(PUBLIC, 'learn', 'index.html'), renderLearnHome({ site, platforms }));
+  for (const platform of readyPlatforms) {
+    platform.lessons.forEach((lesson, i) => {
+      write(join(PUBLIC, lesson.path, 'index.html'), renderTutorialPage({ site, platform, page: lesson, html: lesson.html, previous: platform.lessons[i - 1], next: platform.lessons[i + 1] }));
+    });
+    for (const hub of platform.pages.filter((page) => page.stages)) {
+      write(join(PUBLIC, 'learn', platform.slug, hub.slug, 'index.html'), renderStageHub({ site, platform, hub }));
+    }
+  }
   for (const robot of robots) {
     write(join(PUBLIC, 'robots', robot.slug, 'index.html'), renderRobotPage({ site, robot }));
   }
+  for (const category of CATEGORIES.filter((name) => robots.some((robot) => robot.category === name))) {
+    write(join(PUBLIC, 'category', category.toLowerCase(), 'index.html'), renderCategoryPage({ site, category, robots }));
+  }
   // Robot pictures are copied as they are; each listing names its file.
   cpSync(join(ROOT, 'content', 'robots', 'images'), join(PUBLIC, 'robots', 'images'), { recursive: true });
+  cpSync(join(ROOT, 'content', 'robots', 'loops'), join(PUBLIC, 'robots', 'loops'), { recursive: true });
 }
 
 // Two views of one build: the browser gets chunk metadata for keyword search,
@@ -224,7 +263,7 @@ write(
   }),
 );
 
-const urls = ['/', '/docs/', ...docs.map((doc) => `/docs/${doc.slug}/`), ...(storeEnabled ? robots.map((robot) => `/robots/${robot.slug}/`) : [])];
+const urls = ['/', '/docs/', ...docs.map((doc) => `/docs/${doc.slug}/`), ...(storeEnabled ? ['/robots/', '/sell/', '/learn/', ...readyPlatforms.flatMap((platform) => [...platform.lessons.map((lesson) => lesson.path), ...platform.pages.filter((page) => page.stages).map((page) => `/learn/${platform.slug}/${page.slug}/`)])] : []), ...(storeEnabled ? robots.map((robot) => `/robots/${robot.slug}/`) : []), ...(storeEnabled ? CATEGORIES.filter((name) => robots.some((robot) => robot.category === name)).map((name) => `/category/${name.toLowerCase()}/`) : [])];
 write(
   join(PUBLIC, 'sitemap.xml'),
   `<?xml version="1.0" encoding="UTF-8"?>

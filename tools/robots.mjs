@@ -17,6 +17,7 @@ export const INCLUDE_KINDS = ['print', 'manual', 'parts', 'software'];
 export const ICON_COLORS = ['blue', 'brown', 'green', 'violet'];
 const SLUG = /^[a-z0-9][a-z0-9-]*$/;
 const IMAGE = /^[a-z0-9][a-z0-9-]*\.(svg|png|jpg|webp)$/;
+const LOOP = /^(\/|https:\/\/)[^\s"'<>]+\.(mp4|webm)$/;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const STATUSES = ['draft', 'listed'];
 
@@ -57,7 +58,10 @@ export function validateRobot(robot, file) {
   for (const kind of INCLUDE_KINDS) {
     if (!text(robot.includes[kind])) fail(`includes.${kind} is required`);
   }
-  if (robot.price !== undefined && !text(robot.price)) fail('price must be text such as "Free plans" or "About $175"');
+  for (const field of ['partCount', 'costUsd']) {
+    if (robot[field] !== undefined && !(Number.isInteger(robot[field]) && robot[field] > 0)) fail(`${field} must be a positive whole number`);
+  }
+  if (robot.soldering !== undefined && !['none', 'some'].includes(robot.soldering)) fail('soldering must be "none" or "some"');
 
   if (robot.buildMinutes !== undefined && !(Number.isInteger(robot.buildMinutes) && robot.buildMinutes > 0)) {
     fail('buildMinutes must be a positive whole number');
@@ -69,6 +73,10 @@ export function validateRobot(robot, file) {
   if (robot.image !== undefined && !(typeof robot.image === 'string' && IMAGE.test(robot.image))) {
     fail('image must be a file name such as line-follower.svg, kept in content/robots/images');
   }
+  if (robot.loop !== undefined && !(typeof robot.loop === 'string' && LOOP.test(robot.loop))) {
+    fail('loop must be a path starting with "/" or an https URL, ending in .mp4 or .webm');
+  }
+  if (robot.illustration !== undefined && typeof robot.illustration !== 'boolean') fail('illustration must be true or false');
   if (robot.photos !== undefined) {
     if (!Array.isArray(robot.photos) || robot.photos.some((p) => typeof p !== 'string' || !p.startsWith('/'))) {
       fail('photos must be paths starting with "/"');

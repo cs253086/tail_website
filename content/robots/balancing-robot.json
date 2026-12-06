@@ -1,0 +1,44 @@
+{
+  "slug": "balancing-robot",
+  "name": "Balancing robot",
+  "developer": "Example developer",
+  "summary": "A two-wheel robot that holds itself upright, and recovers when you nudge it.",
+  "category": "Mobile",
+  "board": "Raspberry Pi 3B",
+  "tailosVersion": "0.9",
+  "buildMinutes": 180,
+  "color": "blue",
+  "image": "balancing-robot.png",
+  "loop": "/robots/loops/balancing-robot.webm",
+  "illustration": true,
+  "safety": [
+    {
+      "level": "caution",
+      "text": "The wheels spin fast when it falls over. Keep fingers clear and test on a clear table with the robot held by hand first."
+    }
+  ],
+  "needs": [
+    { "item": "Raspberry Pi", "spec": "3B or 3B+" },
+    { "item": "Motor driver", "spec": "Dual H-bridge" },
+    { "item": "Motion sensor", "spec": "6-axis accelerometer and gyroscope (IMU)" },
+    { "item": "Motors", "spec": "2 × geared DC motors with wheel encoders" },
+    { "item": "TAIL OS", "spec": "0.9 or later" }
+  ],
+  "steps": [
+    { "title": "Mount the motion sensor", "body": "Fix it flat and rigid on the chassis, as close to the wheel axle as you can." },
+    { "title": "Wire the motors", "body": "Connect the driver and encoders to the Pi. Share the ground." },
+    { "title": "Load the program", "body": "Copy the balancing program onto the image and run it from the shell." },
+    { "title": "Tune and test", "body": "Hold it upright, start the program, then let go. Nudge it gently to check it recovers." }
+  ],
+  "status": "draft",
+  "reviewed": "2026-11-21",
+  "includes": {
+    "print": "Printable chassis and battery tray, with print settings.",
+    "manual": "Assembly and wiring manual, with a tuning guide.",
+    "parts": "Parts list: IMU, motors with encoders, motor driver and a Raspberry Pi 3B.",
+    "software": "TAIL OS image and the balancing program."
+  },
+  "partCount": 15,
+  "soldering": "some",
+  "costUsd": 120
+}

@@ -397,11 +397,31 @@ say every robot includes all five, because the build fails otherwise. It makes n
 about simulation, delivered parts or a price: `price` is an optional text label, shown only when a
 listing has one, and "Get this robot" scrolls to the page's contents until there is something to buy.
 
+**What a card shows.** A listing may add `category`, `color`, `image`, `featured`, `partCount`,
+`soldering` (`none` or `some`), `costUsd` and `buildMinutes`; the store shows only what a listing states and
+draws a tile in `color` when it has no `image`. A listing may also give a `loop`, a short `.webm` or `.mp4`
+played muted over its still `image`, only while the card is mostly in view, and never for a reader who asks for
+reduced motion (`assets/js/loops.js`). A thumbnail is a short loop of the real robot working, or its still. A
+listing whose picture or loop is an animation rather than footage sets `illustration: true`, and its page says
+so; the store never presents an animation as a photo or a video of a built robot. The seller page's explainer
+video is the same kind of animation and is labelled as one.
+
+**Colour and contrast.** Text must reach 4.5:1 against its background, in both themes. A filled control
+carries white text, so its fill is `--accent-fill`, a darker blue in dark mode than the `--accent` used for text
+and outlines there, which would not reach 4.5:1 under white. A control that can be clicked is never dimmed with
+`opacity`: a stage not reached yet is drawn in the muted text colour instead.
+
 | Route | Content |
 |---|---|
 | `/` | Question box, a one-line description of TAIL OS, and links into the documents. No sidebar, and no repository link (§5.0). |
-| `/` with the store on | The robot store is the home page: a featured robot, one scrolling row per category (Mobile, Arms, Sensors, Drones, Education; an empty one reads "Coming soon"), then "Every robot includes" and a link into the documentation. The question box lives in the header. The store is off, and `/` is the page above, until `store.enabled` is true in the allowlist, which is set only once a real robot is listed. |
-| `/robots/<slug>/` | One page per listed robot: what it is, its safety notes before anything else, "What's in the box" (3D-printing files, manual, parts list, software, and the build steps), what you need, then the steps. A draft is validated but never built. There is no `/robots/` index: the home page is the listing. |
+| `/` with the store on | Two choices and nothing else: "Get a robot and build it" (`/robots/`) and "Develop a robot and sell it" (`/sell/`). Each side has its own header and navigation. The store is off, and `/` is the page above, until `store.enabled` is true in the allowlist, which is set only once a real robot is listed. |
+| `/robots/` | The store: a featured robot, one scrolling row per category (Mobile, Arms, Sensors, Drones, Education; an empty one reads "Coming soon"), "How it works", then "Every robot includes". A robot with a `loop` shows it as a muted looping video over its still `image`, played only while in view and never under reduced motion. A robot flagged `illustration` says its video is an animation. |
+| `/category/<name>/` | The robots of one category. |
+| `/sell/` | The developer side: a five-step flow drawn at build time, a short explainer video, and a mailto to publish. Payments and payouts do not exist yet, and the page says so. |
+| `/learn/` | "Where will TAIL OS run?": one card per platform (§9.4). |
+| `/learn/<platform>/<page>/` | One page of that platform's path: Install is a lesson, Development a hub of big stage cards. |
+| `/learn/<platform>/develop/<stage>/` | One lesson of Development (first node, plan the robot, build the robot). |
+| `/robots/<slug>/` | One page per listed robot: what it is, its safety notes before anything else, "What's in the box" (3D-printing files, manual, parts list, software, and the build steps), what you need, then the steps. A draft is validated but never built. |
 | `/404.html` | The documentation shell with a route back in. Replaces the error document the retired Apache config provided. |
 | `/ask/?q=...` | Answer with inline citations, source cards linking into `/docs/`, keyword results below. Shareable URL. `noindex`, and disallowed in `robots.txt`. |
 | `/docs/` | Generated index of every published document, grouped by the same hierarchy as the sidebar. |
@@ -562,6 +582,38 @@ shows: a diagram declares `accTitle` and `accDescr`, which become its accessible
 description, and the document says the same in the sentence that follows it. Drawn SVGs are
 cached under `node_modules/.cache/diagrams` by a hash of the source, the mermaid version and
 the configuration, so a rebuild with unchanged diagrams starts no browser.
+
+### 9.4 The learning path
+
+A learner picks a platform, then follows its two stages: Install and Development. `content/tutorials/index.json`
+lists the platforms; a ready one lists its pages (QEMU and Raspberry Pi 3 each have `install` and `develop`),
+each a markdown file at `content/tutorials/<platform>/<page>.md` with the documents it cites. Booting and looking
+around belong to Install, because on a board wiring and booting are part of installing. A platform with no pages
+yet is `soon`: `/learn/` marks it "Coming" and builds no page for it. Development is written per platform,
+because its examples are checked against what that platform shows.
+
+**The flow.** `/learn/` is one vertical flow: Platform, Install, Development, joined by downward arrows.
+Nothing is highlighted until a platform is picked. Picking one (`assets/js/learn.js`) marks it done, lights Install, and turns the stage boxes into links to
+that platform's pages. Opening a stage goes to its page (`/learn/<platform>/<page>/`), which opens with that
+stage's steps as a row of numbered pills, each linking to its step below. The pills are
+drawn from the rendered `<h2>` headings, so they cannot list a step the page lacks. While the page scrolls, `step-spy.js` lights the pill of the step being read. They and the back line form
+one bar that stays under the site header while the page scrolls, so a learner can jump between steps from
+anywhere; on a phone the pills stay on one line and scroll sideways inside the bar. The page ends with back,
+next and a link to the reference. The pure logic of the platform choice is in
+`learn-flow.js` and tested.
+
+**Development is a hub.** It is a whole category, so its page (`/learn/<platform>/develop/`) is a vertical flow of big
+cards, one per stage, in the style of `/learn/`. Each card opens a lesson at `/learn/<platform>/develop/<stage>/`
+with its own numbered step pills. In `index.json` the page lists `stages` instead of being a markdown file; each stage
+is `content/tutorials/<platform>/develop/<stage>.md`. Next and Back walk the lessons in order: Install, then each stage.
+
+**Without the script it is plain links.** Each platform choice links to its first page, and a reader without
+JavaScript reaches the other stage by Next at the end of the page. A page has at least two steps, each with a code block
+or a diagram, and a platform's path has a diagram somewhere.
+
+**Every example line is checked.** Each command and output line in a code block must appear verbatim in
+a document the page cites, or the build fails. A tutorial can be shorter than its source and cannot
+say anything the source does not. This is why the commands still name the host the documents name.
 
 ## 10. Dependencies
 

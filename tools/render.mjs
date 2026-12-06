@@ -39,6 +39,7 @@ function head({ site, title, description, canonical, extraHead = '' }) {
 <link rel="stylesheet" href="${esc(site.assets)}/css/style.css">
 <script type="module" src="${esc(site.assets)}/js/copy.js"></script>
 <script type="module" src="${esc(site.assets)}/js/reveal.js"></script>
+<script type="module" src="${esc(site.assets)}/js/loops.js"></script>
 ${extraHead}</head>`;
 }
 
@@ -127,7 +128,7 @@ export function renderRedirects(docs) {
 function footer({ site }) {
   return `<footer class="ftr">
   <span>TAIL OS &mdash; real-time OS in Rust</span>
-  <span class="ftr-sep">/</span>
+  <span class="ftr-sep" aria-hidden="true">/</span>
   <span class="mono">${esc(site.version)}</span>
 </footer>`;
 }
@@ -335,16 +336,56 @@ function initials(name) {
 // A robot's picture, from content/robots/images, or its initials on a colour
 // when no picture is listed.
 function thumbnail(robot, size = '') {
+  // A loop of the running robot, with the picture as its poster: the picture
+  // shows until assets/js/loops.js plays the video, and always when scripts or
+  // motion are off.
+  if (robot.loop && robot.image) {
+    return `<video class="robot-picture ${size}" src="${esc(robot.loop)}" poster="/robots/images/${esc(robot.image)}" width="200" height="200" muted loop playsinline preload="none" aria-hidden="true" data-loop></video>`;
+  }
   if (robot.image) {
     return `<img class="robot-picture ${size}" src="/robots/images/${esc(robot.image)}" alt="" width="200" height="200" loading="lazy">`;
   }
   return `<span class="robot-icon ${size} ${iconClass(robot)}" aria-hidden="true">${esc(initials(robot.name))}</span>`;
 }
 
+const PUBLISH_MAIL = 'mailto:support@tailrobotics.com?subject=List%20a%20robot';
+
+// The store has two sides, picked on the front page: building a robot from the
+// store (/robots/) and developing one to sell (/sell/). Each side has its own
+// header, with one link across to the other. The documentation header and its
+// question box belong to /docs/.
+const SIDE_NAV = {
+  build: [
+    ['/robots/#robots', 'Robots', true],
+    ['/robots/#how', 'How it works', true],
+    ['/sell/', 'Sell a robot', false],
+  ],
+  sell: [
+    ['/sell/#how', 'How it works', true],
+    ['/learn/', 'Learn TAIL', false],
+    ['/robots/', 'Get a robot', false],
+  ],
+};
+
+function storeHeader(side) {
+  const links = (SIDE_NAV[side] ?? [])
+    .map(([href, label, anchor]) => `      <a${anchor ? ' class="hdr-anchor"' : ''} href="${href}">${label}</a>`)
+    .join('\n');
+  const cta = side === 'sell' ? `\n      <a class="hdr-cta" href="${PUBLISH_MAIL}">Publish a robot</a>` : '';
+  return `<header class="hdr">
+  <div class="hdr-in">
+    <a class="brand" href="/"><span>TAIL</span><span class="brand-sub">Robots</span></a>${links ? `
+    <nav class="hdr-nav" aria-label="Primary">
+${links}${cta}
+    </nav>` : ''}
+  </div>
+</header>`;
+}
+
 function storeNav(active) {
   const links = [
-    ['/', 'Robots', 'home'],
-    ['/docs/', 'Docs', 'docs'],
+    ['/robots/', 'Robots', 'home'],
+    ['/sell/', 'Sell', 'sell'],
     ['/ask/', 'Ask', 'ask'],
   ];
   return links
@@ -352,50 +393,76 @@ function storeNav(active) {
     .join('');
 }
 
-// The store's page frame: the site header, the page, and a bottom bar on a phone.
-// No documentation sidebar, so the store reads as its own app-style space.
-function storeShell({ site, title, description, canonical, active, main }) {
-  return `${head({ site, title, description, canonical })}
+// The store's page frame: the side's header, the page, and a bottom bar on a
+// phone. No documentation sidebar, so the store reads as its own app-style
+// space. The front page (side "choose") has a header with only the brand and
+// nothing under the two choices.
+function storeShell({ site, title, description, canonical, active, main, side = 'build', extraHead = '' }) {
+  const chosen = side !== 'choose';
+  return `${head({ site, title, description, canonical, extraHead })}
 <body class="page-store">
-${header({ site })}
+${storeHeader(side)}
 <main class="store">
 ${main}
-</main>
+</main>${chosen ? `
 ${storeFooter()}
-<nav class="store-tabs" aria-label="Sections">${storeNav(active)}</nav>
+<nav class="store-tabs" aria-label="Sections">${storeNav(active)}</nav>` : ''}
 </body>
 </html>`;
 }
 
 function storeFooter() {
   return `<footer class="store-foot">
-  <a href="/docs/">Documentation</a>
+  <a href="/robots/">Robots</a>
+  <a href="/sell/">Sell a robot</a>
   <a href="mailto:support@tailrobotics.com">Support</a>
-  <a href="mailto:support@tailrobotics.com?subject=List%20a%20robot">List your robot</a>
 </footer>`;
 }
 
+const SOLDERING_LABEL = { none: 'No soldering', some: 'Soldering needed' };
+
+// "13 parts · No soldering · About $175", from whichever of the three a listing states.
+function robotMeta(robot) {
+  return [
+    robot.partCount ? `${robot.partCount} parts` : null,
+    robot.soldering ? SOLDERING_LABEL[robot.soldering] : null,
+    robot.costUsd ? `About $${robot.costUsd}` : null,
+  ].filter(Boolean).join(' · ');
+}
+
 function robotCard(robot) {
+  const meta = robotMeta(robot);
   return `      <a class="robot-card" href="/robots/${esc(robot.slug)}/">
         ${thumbnail(robot)}
+        <span class="robot-tag">${esc(robot.category)}</span>
         <strong>${esc(robot.name)}</strong>
-        <span class="robot-dev">${esc(robot.developer)}</span>
-        <span class="robot-note">${esc(robot.summary)}</span>${robot.price ? `\n        <span class="robot-meta">${esc(robot.price)}</span>` : ''}
-        <span class="robot-get-sm">Get plans</span>
+        <span class="robot-note">${esc(robot.summary)}</span>${meta ? `\n        <span class="robot-meta">${esc(meta)}</span>` : ''}
       </a>`;
 }
 
-function robotRow(title, robots) {
-  const id = `row-${title.toLowerCase().replace(/\s+/g, '-')}`;
-  const cards = robots.length
-    ? robots.map(robotCard).join('\n')
-    : `      <div class="robot-soon"><strong>Coming soon</strong><span>No ${esc(title)} robots are listed yet.</span></div>`;
-  return `  <section class="robot-row" aria-labelledby="${esc(id)}">
-    <h2 id="${esc(id)}">${esc(title)}</h2>
-    <div class="robot-scroll">
-${cards}
-    </div>
-  </section>`;
+const categorySlug = (category) => category.toLowerCase();
+
+// "Your robot here" ends every grid, as the invitation to list one.
+const LIST_TILE = `      <a class="robot-card robot-invite" href="/sell/">
+        <strong>Your robot here</strong>
+        <span class="robot-note">Built something that works? Send it to us and we will review it for listing.</span>
+      </a>`;
+
+function robotGrid(robots) {
+  return `    <div class="robot-grid">
+${robots.map(robotCard).join('\n')}
+${LIST_TILE}
+    </div>`;
+}
+
+// Filter chips are links to pages built per category, because the page
+// carries no script of its own. Only categories with a robot get a chip.
+function categoryChips(robots, active) {
+  const present = CATEGORIES.filter((category) => robots.some((robot) => robot.category === category));
+  const chips = [['All', '/robots/#robots', active === null], ...present.map((category) => [category, `/category/${categorySlug(category)}/`, active === category])];
+  return `    <nav class="chips-row" aria-label="Filter by category">
+${chips.map(([label, href, current]) => `      <a class="chip-link" href="${esc(href)}"${current ? ' aria-current="page"' : ''}>${esc(label)}</a>`).join('\n')}
+    </nav>`;
 }
 
 // What every robot includes. The four listed kinds are required of every
@@ -404,46 +471,272 @@ const EVERYTHING = [
   ['3D-printing files', 'Print the frame and mounts at home.'],
   ['Manual', 'Assembly and wiring, step by step.'],
   ['Parts list', 'Every part named, with its spec.'],
-  ['Software', 'TAIL OS and the robot\u2019s own program.'],
+  ['Software', 'TAIL OS and the robot’s own program.'],
   ['Build steps', 'Safety notes first, then the build.'],
+];
+
+const STEPS = [
+  ['Choose it', 'Pick a robot and read what is in its box before you buy a single part.', 'What\u2019s in the box'],
+  ['Build it', 'Follow the checklist: parts list, print files, wiring, and a first run.', 'Build steps'],
+  ['Share yours', 'Publish your own robot with one command. It’s checked, then listed.', 'Publish a robot'],
 ];
 
 export function renderStoreHome({ site, robots }) {
   const featured = robots.find((robot) => robot.featured) ?? robots[0];
-  const hero = featured
-    ? `  <section class="store-hero" aria-labelledby="hero-title">
-    <div class="store-hero-text">
+  const art = featured
+    ? `    <a class="store-feature" href="/robots/${esc(featured.slug)}/">
+      ${thumbnail(featured, 'store-feature-art')}
       <span class="kicker">Featured robot</span>
-      <h1 id="hero-title">${esc(featured.name)}</h1>
-      <p>${esc(featured.summary)}</p>
-      <a class="robot-get" href="/robots/${esc(featured.slug)}/">Get this robot</a>
-    </div>
-    ${thumbnail(featured, 'store-hero-art')}
-  </section>`
-    : `  <section class="store-hero" aria-labelledby="hero-title">
-    <div class="store-hero-text">
-      <span class="kicker">Robots built on TAIL OS</span>
-      <h1 id="hero-title">Robots you can build yourself.</h1>
-      <p>Each robot comes with print files, a manual, a parts list, software and build steps. The first robots are coming soon.</p>
-      <a class="robot-get" href="/docs/">Read the documentation</a>
-    </div>
-  </section>`;
-  const rows = CATEGORIES.map((category) => robotRow(category, robots.filter((robot) => robot.category === category))).join('\n');
+      <strong>${esc(featured.name)}</strong>
+      <span>${esc(featured.summary)}</span>
+    </a>`
+    : '';
+  const grid = robots.length
+    ? robotGrid(robots)
+    : `    <p class="store-empty">No robots are listed yet. The first ones are coming soon.</p>
+    <div class="robot-grid">
+${LIST_TILE}
+    </div>`;
   return storeShell({
     site,
     title: 'TAIL — robots you can build on TAIL OS',
     description: 'Robots built on TAIL OS, each with print files, a manual, a parts list, software and build steps.',
-    canonical: `${site.origin}/`,
+    canonical: `${site.origin}/robots/`,
     active: 'home',
-    main: `${hero}
-${rows}
+    main: `  <section class="store-hero" aria-labelledby="hero-title">
+    <div class="store-hero-text">
+      <h1 id="hero-title">Build a real robot this weekend.</h1>
+      <p>Every robot here comes with its print files, a manual, a parts list, software and build steps.</p>
+      <div class="store-cta">
+        <a class="robot-get" href="#robots">Browse robots</a>
+        <a class="robot-get robot-get-alt" href="#how">See how it works</a>
+      </div>
+    </div>
+${art}
+  </section>
+  <section class="store-how" id="how" aria-labelledby="how-title">
+    <h2 id="how-title">How it works</h2>
+    <p class="store-sub">Three steps, in this order.</p>
+    <ol>
+${STEPS.map(([title, body, chip], i) => `      <li class="store-step"><span class="store-n">${i + 1}</span><strong>${esc(title)}</strong><span>${esc(body)}</span><span class="store-chip">${esc(chip)}</span></li>`).join('\n')}
+    </ol>
+  </section>
+  <section class="store-robots" id="robots" aria-labelledby="robots-title">
+    <h2 id="robots-title">Robots</h2>
+${categoryChips(robots, null)}
+${grid}
+  </section>
   <section class="store-includes" aria-labelledby="includes">
     <h2 id="includes">Every robot includes</h2>
     <ul>
 ${EVERYTHING.map(([label, note]) => `      <li><strong>${esc(label)}</strong><span>${esc(note)}</span></li>`).join('\n')}
     </ul>
   </section>
-  <p class="store-dev">Developing for TAIL OS? <a href="/docs/">Read the documentation</a> or <a href="/ask/">ask a question</a>.</p>`,
+  <section class="store-share" aria-labelledby="share-title">
+    <div>
+      <h2 id="share-title">Built a robot? Share it.</h2>
+      <p>Send the print files, manual, parts list, software and safety notes. We review them and list the robot.</p>
+    </div>
+    <a class="robot-get" href="/sell/">Sell a robot</a>
+  </section>
+  <p class="store-dev">Developing for TAIL Robots? <a href="/sell/">Start here</a>, read <a href="/docs/">the documentation</a> or <a href="/ask/">ask a question</a>.</p>`,
+  });
+}
+
+// The front page: two doors and nothing else. Each is a plain link to its own
+// side of the store, so the choice is a URL that can be shared and read
+// without a script.
+export function renderChooseHome({ site }) {
+  return storeShell({
+    site,
+    side: 'choose',
+    title: 'TAIL — robots you can build on TAIL OS',
+    description: 'Get a robot from the store and build it, or develop a robot and sell it, on TAIL OS.',
+    canonical: `${site.origin}/`,
+    main: `  <section class="choose" aria-labelledby="choose-title">
+    <h1 id="choose-title">What would you like to do?</h1>
+    <div class="choose-grid">
+      <a class="choose-card" href="/robots/">
+        <svg class="choose-art" viewBox="0 0 240 110" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="62" y="14" width="116" height="52" rx="16"/><circle cx="104" cy="40" r="6" fill="currentColor"/><circle cx="136" cy="40" r="6" fill="currentColor"/><circle cx="84" cy="84" r="14"/><circle cx="156" cy="84" r="14"/><path d="M30 100h180"/></svg>
+        <strong>Get a robot and build it</strong>
+        <span>Pick a robot from the store. It comes with print files, a manual, a parts list, software and build steps.</span>
+        <span class="choose-go">Browse robots</span>
+      </a>
+      <a class="choose-card" href="/sell/">
+        <svg class="choose-art" viewBox="0 0 240 110" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="40" cy="55" r="18"/><circle cx="120" cy="55" r="18"/><circle cx="200" cy="55" r="18" stroke-dasharray="3 9"/><path d="M60 55h40M140 55h40" /><path d="M34 55l5 5 9-10" stroke-width="4"/><path d="M114 55l5 5 9-10" stroke-width="4"/></svg>
+        <strong>Develop a robot and sell it</strong>
+        <span>Learn TAIL, package your robot, and have it reviewed and listed in the store.</span>
+        <span class="choose-go">Start developing</span>
+      </a>
+    </div>
+  </section>`,
+  });
+}
+
+const pagePath = (platform, page) => `/learn/${platform.slug}/${page.slug}/`;
+
+// The learning path: a platform, then each stage of its path (Install,
+// Development). Nothing is highlighted until a platform is picked;
+// assets/js/learn.js then marks it done, lights the first stage and links the
+// stage boxes to that platform's pages. Each choice is a real link to that
+// platform's first page, so without the script it still leads somewhere. A
+// platform with no tutorial yet is marked "Coming" and is no link.
+export function renderLearnHome({ site, platforms }) {
+  const stages = (platforms.find((platform) => platform.status === 'ready')?.pages ?? []).map((page) => page.title);
+  const choices = platforms.map((platform) => {
+    if (platform.status !== 'ready') {
+      return `<span class="top-choice is-soon"><strong>${esc(platform.name)}</strong><span>Coming</span></span>`;
+    }
+    const pages = JSON.stringify(platform.pages.map((page) => ({ title: page.title, outcome: page.outcome, href: pagePath(platform, page) })));
+    return `<a class="top-choice" href="${pagePath(platform, platform.pages[0])}" data-pages="${esc(pages)}"><strong>${esc(platform.name)}</strong><span>Needs: ${esc(platform.needs)}</span></a>`;
+  }).join('');
+  const boxes = stages.map((title) => `<li class="top-box is-upcoming"><span class="top-label">${esc(title)}</span></li>`).join('');
+  return storeShell({
+    site,
+    side: 'sell',
+    title: 'Learn TAIL — tutorials',
+    description: 'Pick your platform, then install and develop on TAIL OS. Every step shows what to type and what you should see.',
+    canonical: `${site.origin}/learn/`,
+    active: 'sell',
+    extraHead: `<script type="module" src="${esc(site.assets)}/js/learn.js"></script>\n`,
+    main: `  <section class="store-hero store-hero-solo" aria-labelledby="learn-title">
+    <div class="store-hero-text">
+      <h1 id="learn-title">Learn TAIL by doing.</h1>
+      <p>TAIL OS is the software every TAIL robot runs on. Pick where it will run, install it, then write your first nodes, the programs that become a robot. Every step shows what to type and what you should see.</p>
+    </div>
+  </section>
+  <section class="store-how learn-flow" aria-label="Learning path">
+    <ol class="top-row">
+      <li class="top-box is-start"><span class="top-choices" role="group" aria-label="Platform">${choices}</span></li>
+      ${boxes}
+    </ol>
+  </section>
+  <p class="store-dev">Looking for the full reference? <a href="/docs/">Read the documentation</a> or <a href="/ask/">ask a question</a>.</p>`,
+  });
+}
+
+// A page of the path that is a whole category of its own (Development): its
+// stages as big cards in order, each opening its lesson.
+export function renderStageHub({ site, platform, hub }) {
+  const cards = hub.stages.map((stage) => `      <li class="top-box is-stage"><a class="top-label" href="${esc(pagePath(platform, hub))}${esc(stage.slug)}/">${esc(stage.title)}</a><span class="top-note">${esc(stage.outcome)}</span></li>`).join('\n');
+  return storeShell({
+    site,
+    side: 'sell',
+    title: `${hub.title}, ${platform.name} — Learn TAIL`,
+    description: hub.outcome,
+    canonical: `${site.origin}${pagePath(platform, hub)}`,
+    active: 'sell',
+    main: `  <section class="store-hero store-hero-solo" aria-labelledby="hub-title">
+    <div class="store-hero-text">
+      <p class="tutorial-back"><a href="/learn/">Change platform</a> · ${esc(platform.name)}</p>
+      <h1 id="hub-title">${esc(hub.title)}</h1>
+      <p>${esc(hub.outcome)}</p>
+    </div>
+  </section>
+  <section class="store-how learn-flow" aria-label="${esc(hub.title)} stages">
+    <ol class="top-row">
+${cards}
+    </ol>
+  </section>
+  <p class="store-dev">Looking for the full reference? <a href="/docs/">Read the documentation</a> or <a href="/ask/">ask a question</a>.</p>`,
+  });
+}
+
+// The steps of a tutorial as a row of numbered pills, each linking to its step.
+// Read from the rendered headings, so it can never list a step the page lacks.
+function stepBar(html) {
+  const items = [...html.matchAll(/<h2 id="([^"]+)">([^<]*)<\/h2>/g)]
+    .map(([, id, title]) => `<li><a href="#${id}">${title}</a></li>`).join('');
+  return items ? `<ol class="path-bar" aria-label="Steps">${items}</ol>` : '';
+}
+
+// One page of a platform's path. The bar names every page, so the learner
+// sees where they are and what comes after; the steps are the rendered
+// markdown, numbered by the stylesheet.
+export function renderTutorialPage({ site, platform, page, html, previous, next }) {
+  const back = previous ? `<a href="${esc(previous.path)}">Back: ${esc(previous.title)}</a>` : '';
+  const forward = next
+    ? `<a class="robot-get" href="${esc(next.path)}">Next: ${esc(next.title)}</a>`
+    : '<span class="flow-who">You finished the path</span>';
+  return storeShell({
+    site,
+    side: 'sell',
+    title: `${page.hub ? `${page.hub.title}: ` : ''}${page.title}, ${platform.name} — Learn TAIL`,
+    description: page.outcome,
+    canonical: `${site.origin}${page.path}`,
+    active: 'sell',
+    extraHead: `<script type="module" src="${esc(site.assets)}/js/step-spy.js"></script>\n`,
+    main: `  <article class="doc tutorial">
+    <div class="tutorial-nav">
+      <p class="tutorial-back"><a href="/learn/">Change platform</a> · ${esc(platform.name)}${page.hub ? ` · <a href="${pagePath(platform, page.hub)}">${esc(page.hub.title)}</a>` : ''} · Needs: ${esc(platform.needs)}</p>
+      ${stepBar(html)}
+    </div>
+${html}
+    <div class="tutorial-next">${forward}${back}<a href="/docs/${esc(page.docs[0])}/">Read the reference</a></div>
+  </article>`,
+  });
+}
+
+// What a developer does here, in the order they do it: who acts and what is
+// handed over. Payments and payouts do not exist yet, so the last step is drawn
+// dashed and marked "Coming", and the page says what happens today and no more.
+const SELL_FLOW = [
+  ['Learn TAIL', 'You', 'Read the quick start and the SDK guides.'],
+  ['Build it', 'You', 'Make your robot work on a supported board.'],
+  ['Package it', 'You', 'Print files, manual, parts list, software and safety notes.'],
+  ['We review it', 'TAIL', 'We check the safety notes and the build.'],
+  ['Listed in the store', 'TAIL', 'Builders find it, print it and build it.'],
+];
+
+export function renderSellHome({ site }) {
+  return storeShell({
+    site,
+    side: 'sell',
+    title: 'Develop a robot and sell it — TAIL',
+    description: 'Build a robot on TAIL OS, package it with print files, a manual, a parts list and software, and have it reviewed and listed.',
+    canonical: `${site.origin}/sell/`,
+    active: 'sell',
+    main: `  <section class="store-hero store-hero-solo" aria-labelledby="sell-title">
+    <div class="store-hero-text">
+      <h1 id="sell-title">Develop a robot and sell it.</h1>
+      <p>Build it on TAIL OS, package it so anyone can build it again, and we review and list it in the store. Payments and payouts are not open yet: write to us and we will tell you when they are.</p>
+      <div class="store-cta">
+        <a class="robot-get" href="${PUBLISH_MAIL}">Publish a robot</a>
+        <a class="robot-get robot-get-alt" href="/learn/">Learn TAIL</a>
+      </div>
+    </div>
+  </section>
+  <section class="store-how" id="how" aria-labelledby="how-title">
+    <h2 id="how-title">How it works</h2>
+    <p class="store-sub">From your idea to a listed robot, in this order.</p>
+    <ol class="flow">
+${SELL_FLOW.map(([title, who, body], i) => `      <li class="flow-step"><span class="store-n">${i + 1}</span><strong>${esc(title)}</strong><span class="flow-who">${esc(who)}</span><span>${esc(body)}</span></li>`).join('\n')}
+      <li class="flow-step flow-later"><span class="store-n">6</span><strong>Buyers pay and download</strong><span class="flow-who">Coming</span><span>Payments are not open yet. Today we review and list.</span></li>
+    </ol>
+  </section>
+  <section class="sell-video" aria-label="Animated explainer of how selling a robot works">
+    <video controls preload="none" playsinline poster="/robots/images/sell-flow.png" width="960" height="540">
+      <source src="/robots/loops/sell-flow.webm" type="video/webm">
+    </video>
+  </section>
+  <p class="store-dev">Questions? <a href="/ask/">Ask here</a> or <a href="mailto:support@tailrobotics.com">email support</a>.</p>`,
+  });
+}
+
+// One page per category that has a robot: the chip's target.
+export function renderCategoryPage({ site, category, robots }) {
+  const inCategory = robots.filter((robot) => robot.category === category);
+  return storeShell({
+    site,
+    title: `${category} robots — TAIL`,
+    description: `${category} robots built on TAIL OS. Each comes with print files, a manual, a parts list, software and build steps.`,
+    canonical: `${site.origin}/category/${categorySlug(category)}/`,
+    active: 'home',
+    main: `  <section class="store-robots" aria-labelledby="robots-title">
+    <h1 id="robots-title">${esc(category)} robots</h1>
+${categoryChips(robots, category)}
+${robotGrid(inCategory)}
+  </section>`,
   });
 }
 
@@ -460,12 +753,11 @@ ${robot.safety.map((item) => `      <li data-level="${esc(item.level)}"><strong>
     .map((src) => `    <img src="${esc(src)}" alt="${esc(robot.name)}" loading="lazy">`)
     .join('\n');
   const facts = [
-    `Developer: ${robot.developer}`,
     `Category: ${robot.category}`,
     `Tested on: ${robot.board}`,
     `TAIL OS ${robot.tailosVersion} or later`,
     robot.buildMinutes ? `About ${robot.buildMinutes} minutes` : null,
-    robot.price ? `Price: ${robot.price}` : null,
+    robot.costUsd ? `About $${robot.costUsd}` : null,
   ].filter(Boolean).map((fact) => `<li>${esc(fact)}</li>`).join('');
   const box = Object.entries(INCLUDE_LABELS)
     .map(([kind, label]) => `      <li><span>${esc(label)}</span><b>${esc(robot.includes[kind])}</b></li>`)
@@ -488,7 +780,7 @@ ${robot.safety.map((item) => `      <li data-level="${esc(item.level)}"><strong>
     ${thumbnail(robot, 'robot-icon-lg')}
     <div>
       <h1>${esc(robot.name)}</h1>
-      <p class="robot-dev">${esc(robot.developer)}</p>
+      <p class="robot-dev">${esc(robot.developer)}</p>${robot.illustration ? '\n      <p class="robot-note-illustration">Animated illustration, not a photo or video of a built robot.</p>' : ''}
       <ul class="robot-facts">${facts}</ul>
       <div class="robot-actions"><a class="robot-get" href="#box">Get this robot</a></div>
     </div>
