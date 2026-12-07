@@ -245,9 +245,9 @@ describe('the two sides of the store', () => {
     expect(sell).toMatch(/class="hdr-cta" href="mailto:support@tailrobotics.com[^"]*">Publish a robot<\/a>/);
     expect(sell).toContain('<h1 id="sell-title">Develop a robot and Publish it.</h1>');
     expect(sell.match(/class="flow-step"/g)).toHaveLength(6);
-    expect(sell).toContain('<strong>Learn TAIL</strong><span class="flow-who">You</span></li>');
-    expect(sell).toContain('<strong>Publish it</strong><span class="flow-who">You</span></li>');
-    expect(sell).toContain('<strong>We list it in the store</strong><span class="flow-who">TAIL</span></li>');
+    expect(sell).toContain('<strong>Learn TAIL</strong><span class="flow-who">You</span><span class="flow-desc">Work through the tutorials.</span></li>');
+    expect(sell).toContain('<strong>Publish it</strong><span class="flow-who">You</span><span class="flow-desc">Send it to us to be listed.</span></li>');
+    expect(sell).toContain('<strong>We list it in the store</strong><span class="flow-who">TAIL</span><span class="flow-desc">Buyers can find it.</span></li>');
     expect(sell.match(/flow-later/g)).toHaveLength(1);
     expect(sell).toContain('<li class="flow-step flow-later"><span class="store-n">7</span>');
     expect(sell).toContain('Payments are not open yet.');

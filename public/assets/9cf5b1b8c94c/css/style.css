@@ -981,12 +981,12 @@ video.robot-picture { object-fit: contain; background: #e8f1fb; }
 
 /* The developer flow: numbered steps joined by a line, vertical on a phone. */
 .store-how ol.flow { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
-.flow-step { position: relative; display: flex; flex-direction: column; gap: 8px; background: var(--s-surface); border: 1px solid var(--border); border-radius: 16px; padding: 20px; }
-.flow-step .store-n { font-size: 20px; }
-.flow-step strong { font-size: 24px; font-weight: 600; line-height: 1.25; }
-.flow-step .flow-who { font-size: 14px; }
-.flow-step > span:last-child:not(.flow-who) { color: var(--s-ink-2); font-size: 18px; }
-.flow-step:not(:last-child)::after { content: ""; position: absolute; top: 34px; right: -15px; width: 14px; height: 2px; background: var(--s-ink-3); }
+.flow-step { position: relative; display: flex; flex-direction: column; gap: 6px; background: var(--s-surface); border: 1px solid var(--border); border-radius: 14px; padding: 14px 16px; }
+.flow-step .store-n { font-size: 16px; }
+.flow-step strong { font-size: 18px; font-weight: 600; line-height: 1.25; }
+.flow-step .flow-who { font-size: 12px; }
+.flow-step .flow-desc { color: var(--s-ink-2); font-size: 14px; line-height: 1.4; }
+.flow-step:not(:last-child)::after { content: ""; position: absolute; top: 26px; right: -15px; width: 14px; height: 2px; background: var(--s-ink-3); }
 /* The last card of each row of four has nothing to its right to point at. */
 .flow-step:nth-child(4n)::after { display: none; }
 .flow-who { align-self: flex-start; font: 500 11px/1 var(--mono); letter-spacing: 0.04em; text-transform: uppercase; color: var(--s-ink-3); }

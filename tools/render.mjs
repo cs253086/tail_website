@@ -681,12 +681,12 @@ ${html}
 // drawn dashed and marked "Coming", and the page says what happens today and no
 // more.
 export const SELL_FLOW = [
-  ['Learn TAIL', 'You'],
-  ['Build Robot', 'You'],
-  ['Package it', 'You'],
-  ['Publish it', 'You'],
-  ['We review it', 'TAIL'],
-  ['We list it in the store', 'TAIL'],
+  ['Learn TAIL', 'You', 'Work through the tutorials.'],
+  ['Build Robot', 'You', 'Write the nodes and wire the parts.'],
+  ['Package it', 'You', 'Add print files, a manual, a parts list and software.'],
+  ['Publish it', 'You', 'Send it to us to be listed.'],
+  ['We review it', 'TAIL', 'We build it and check it works.'],
+  ['We list it in the store', 'TAIL', 'Buyers can find it.'],
 ];
 
 export const SELL_LATER = ['Buyers pay and download', 'Coming', 'Payments are not open yet. Today we review and list.'];
@@ -713,8 +713,8 @@ export function renderSellHome({ site }) {
     <h2 id="how-title">How it works</h2>
     <p class="store-sub">From your idea to a listed robot, in this order.</p>
     <ol class="flow">
-${SELL_FLOW.map(([title, who], i) => `      <li class="flow-step"><span class="store-n">${i + 1}</span><strong>${esc(title)}</strong><span class="flow-who">${esc(who)}</span></li>`).join('\n')}
-      <li class="flow-step flow-later"><span class="store-n">${SELL_FLOW.length + 1}</span><strong>${esc(SELL_LATER[0])}</strong><span class="flow-who">${esc(SELL_LATER[1])}</span><span>${esc(SELL_LATER[2])}</span></li>
+${SELL_FLOW.map(([title, who, description], i) => `      <li class="flow-step"><span class="store-n">${i + 1}</span><strong>${esc(title)}</strong><span class="flow-who">${esc(who)}</span><span class="flow-desc">${esc(description)}</span></li>`).join('\n')}
+      <li class="flow-step flow-later"><span class="store-n">${SELL_FLOW.length + 1}</span><strong>${esc(SELL_LATER[0])}</strong><span class="flow-who">${esc(SELL_LATER[1])}</span><span class="flow-desc">${esc(SELL_LATER[2])}</span></li>
     </ol>
   </section>
   <p class="store-dev">Questions? <a href="/ask/">Ask here</a> or <a href="mailto:support@tailrobotics.com">email support</a>.</p>`,
