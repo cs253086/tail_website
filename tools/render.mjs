@@ -362,8 +362,6 @@ const SIDE_NAV = {
     ['/develop/', 'Sell a robot', false],
   ],
   sell: [
-    ['/develop/#how', 'How it works', true],
-    ['/learn/', 'Learn TAIL', false],
     ['/robots/', 'Robot Store', false],
   ],
 };

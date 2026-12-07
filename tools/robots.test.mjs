@@ -237,8 +237,10 @@ describe('the two sides of the store', () => {
     expect(choose).not.toContain('store-tabs');
   });
 
-  it('gives the developer side its own header, with Learn TAIL, the way across and Publish', () => {
-    expect(sell).toContain('href="/learn/">Learn TAIL</a>');
+  it('gives the developer side its own header, with the way across and Publish', () => {
+    const nav = sell.match(/<nav[\s\S]*?<\/nav>/)[0];
+    expect(nav).not.toContain('How it works');
+    expect(nav).not.toContain('Learn TAIL');
     expect(sell).toContain('href="/robots/">Robot Store</a>');
     expect(sell).toMatch(/class="hdr-cta" href="mailto:support@tailrobotics.com[^"]*">Publish a robot<\/a>/);
     expect(sell).toContain('<h1 id="sell-title">Develop a robot and Publish it.</h1>');
