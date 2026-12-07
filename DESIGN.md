@@ -403,8 +403,11 @@ draws a tile in `color` when it has no `image`. A listing may also give a `loop`
 played muted over its still `image`, only while the card is mostly in view, and never for a reader who asks for
 reduced motion (`assets/js/loops.js`). A thumbnail is a short loop of the real robot working, or its still. A
 listing whose picture or loop is an animation rather than footage sets `illustration: true`, and its page says
-so; the store never presents an animation as a photo or a video of a built robot. The seller page's explainer
-video is the same kind of animation and is labelled as one.
+so; the store never presents an animation as a photo or a video of a built robot. The developer page's explainer
+video is the same kind of animation and is labelled as one. It is recorded from the steps the page draws
+(`SELL_FLOW` and `SELL_LATER` in `tools/render.mjs`) by `npm run video:sell`, which also writes its still and
+`content/sell-video.json`, the steps it shows; a test fails when the page's steps change and the video was not
+recorded again.
 
 **Colour and contrast.** Text must reach 4.5:1 against its background, in both themes. A filled control
 carries white text, so its fill is `--accent-fill`, a darker blue in dark mode than the `--accent` used for text

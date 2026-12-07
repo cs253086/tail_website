@@ -82,8 +82,14 @@ function svgId(source) {
   return `diagram-${createHash('sha256').update(source).digest('hex').slice(0, 10)}`;
 }
 
+// The Chrome a tool drives: PUPPETEER_EXECUTABLE_PATH, else the first one
+// installed at a usual place; undefined when there is none.
+export function chromeExecutable() {
+  return process.env.PUPPETEER_EXECUTABLE_PATH ?? CHROME_CANDIDATES.find((path) => existsSync(path));
+}
+
 async function drawWithBrowser(sources) {
-  const executablePath = process.env.PUPPETEER_EXECUTABLE_PATH ?? CHROME_CANDIDATES.find((path) => existsSync(path));
+  const executablePath = chromeExecutable();
   if (!executablePath) {
     throw new DiagramError('drawing diagrams needs Chrome: install it or set PUPPETEER_EXECUTABLE_PATH');
   }

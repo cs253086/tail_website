@@ -1,9 +1,10 @@
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { RobotError, loadRobots, validateRobot } from './robots.mjs';
-import { renderCategoryPage, renderChooseHome, renderRobotPage, renderSellHome, renderStoreHome } from './render.mjs';
+import { SELL_FLOW, SELL_LATER, renderCategoryPage, renderChooseHome, renderRobotPage, renderSellHome, renderStoreHome } from './render.mjs';
 
 const site = { origin: 'https://tailrobotics.com', version: 'v0.9.0', assets: '/assets/abc', buildId: 'abc' };
 
@@ -249,6 +250,12 @@ describe('the two sides of the store', () => {
     expect(sell.match(/flow-later/g)).toHaveLength(1);
     expect(sell).toContain('<li class="flow-step flow-later"><span class="store-n">7</span>');
     expect(sell).toContain('Payments are not open yet.');
+  });
+
+  it('shows in its explainer video the steps its cards show', () => {
+    const record = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'content', 'sell-video.json'), 'utf8'));
+    expect({ steps: record.steps, later: record.later }, 'the video shows other steps than the page: run npm run video:sell')
+      .toEqual({ steps: SELL_FLOW, later: SELL_LATER });
   });
 
   it('promises no payment, payout or command that does not exist yet', () => {
