@@ -12,14 +12,14 @@
 <meta property="og:url" content="https://tailrobotics.com/overview/">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0b1220" media="(prefers-color-scheme: dark)">
-<link rel="icon" type="image/svg+xml" href="/assets/0e853814916b/img/favicon.svg">
+<link rel="icon" type="image/svg+xml" href="/assets/b53270183ef9/img/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="/assets/0e853814916b/css/style.css">
-<script type="module" src="/assets/0e853814916b/js/copy.js"></script>
-<script type="module" src="/assets/0e853814916b/js/reveal.js"></script>
-<script type="module" src="/assets/0e853814916b/js/loops.js"></script>
+<link rel="stylesheet" href="/assets/b53270183ef9/css/style.css">
+<script type="module" src="/assets/b53270183ef9/js/copy.js"></script>
+<script type="module" src="/assets/b53270183ef9/js/reveal.js"></script>
+<script type="module" src="/assets/b53270183ef9/js/loops.js"></script>
 </head>
 <body class="page-store">
 <header class="hdr">
@@ -43,11 +43,23 @@
   </section>
   <section class="store-how" aria-labelledby="stack-title">
     <h2 id="stack-title">The platform, top to bottom</h2>
-    <ol class="ov-stack">
-      <li class="ov-layer ov-nodes"><strong>Your robot</strong><span>Small programs called nodes, each with one job.</span><span class="ov-chips"><span class="ov-node">lidar</span><span class="ov-topic" aria-hidden="true">→</span><span class="ov-node">brake</span><span class="ov-topic" aria-hidden="true">→</span><span class="ov-node">drive</span></span></li>
-      <li class="ov-layer ov-os"><strong>TAIL OS</strong><span>Runs the nodes and carries their messages, called topics.</span></li>
-      <li class="ov-layer ov-board"><strong>Your board</strong><span>QEMU on your computer, or a Raspberry Pi 3.</span></li>
-    </ol>
+    <div class="ov-diagram">
+      <div class="ov-platform" role="group" aria-label="TAIL Robot Platform">
+        <p class="ov-label">TAIL Robot Platform</p>
+        <div class="ov-box ov-nodes"><strong>Your robot’s nodes</strong><span>lidar → brake → drive</span></div>
+        <div class="ov-box ov-framework"><strong>Framework</strong><span>nodes · topics · periodic</span></div>
+        <div class="ov-os" role="group" aria-label="TAIL OS">
+          <p class="ov-label">TAIL OS</p>
+          <div class="ov-os-row">
+            <div class="ov-box ov-layer"><strong>Kernel</strong><span>runs and schedules the nodes</span></div>
+            <div class="ov-box ov-layer"><strong>Drivers</strong><span>talk to sensors and motors</span></div>
+            <div class="ov-box ov-layer"><strong>BSP</strong><span>knows your board</span></div>
+          </div>
+        </div>
+      </div>
+      <span class="ov-arrow" aria-hidden="true">▲</span>
+      <div class="ov-box ov-hardware"><strong>Hardware platform</strong><span>e.g. Raspberry Pi 3 (or QEMU)</span></div>
+    </div>
   </section>
   <section class="store-how" aria-labelledby="steps-title">
     <h2 id="steps-title">How it works</h2>

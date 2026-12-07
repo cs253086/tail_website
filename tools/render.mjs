@@ -721,13 +721,16 @@ ${SELL_FLOW.map(([title, who, description], i) => `      <li class="flow-step"><
   });
 }
 
-// The platform as a stack, top to bottom, then the same thing as four steps.
-// The example nodes are the ones the tutorials build (lidar, brake, drive).
-export const OVERVIEW_LAYERS = [
-  ['Your robot', 'Small programs called nodes, each with one job.', 'nodes'],
-  ['TAIL OS', 'Runs the nodes and carries their messages, called topics.', 'os'],
-  ['Your board', 'QEMU on your computer, or a Raspberry Pi 3.', 'board'],
-];
+// The platform drawn as nested boxes. TAIL Robot Platform contains TAIL OS
+// (kernel, drivers, BSP) and, above it, the framework and the robot's nodes; the
+// hardware platform sits under both. The example nodes are the ones the
+// tutorials build.
+export const OVERVIEW_PLATFORM = {
+  nodes: ['Your robot’s nodes', 'lidar → brake → drive'],
+  framework: ['Framework', 'nodes · topics · periodic'],
+  os: ['TAIL OS', [['Kernel', 'runs and schedules the nodes'], ['Drivers', 'talk to sensors and motors'], ['BSP', 'knows your board']]],
+  hardware: ['Hardware platform', 'e.g. Raspberry Pi 3 (or QEMU)'],
+};
 
 export const OVERVIEW_STEPS = [
   ['Write nodes', 'Each node does one job: read a sensor, decide, drive.'],
@@ -737,8 +740,8 @@ export const OVERVIEW_STEPS = [
 ];
 
 export function renderOverviewPage({ site }) {
-  const nodes = ['lidar', 'brake', 'drive'].map((name) => `<span class="ov-node">${name}</span>`).join('<span class="ov-topic" aria-hidden="true">→</span>');
-  const layers = OVERVIEW_LAYERS.map(([title, text, kind]) => `      <li class="ov-layer ov-${kind}"><strong>${esc(title)}</strong><span>${esc(text)}</span>${kind === 'nodes' ? `<span class="ov-chips">${nodes}</span>` : ''}</li>`).join('\n');
+  const box = (kind, [title, text]) => `<div class="ov-box ov-${kind}"><strong>${esc(title)}</strong><span>${esc(text)}</span></div>`;
+  const { nodes, framework, os, hardware } = OVERVIEW_PLATFORM;
   const steps = OVERVIEW_STEPS.map(([title, text], i) => `      <li class="flow-step"><span class="store-n">${i + 1}</span><strong>${esc(title)}</strong><span class="flow-desc">${esc(text)}</span></li>`).join('\n');
   return storeShell({
     site,
@@ -758,9 +761,21 @@ export function renderOverviewPage({ site }) {
   </section>
   <section class="store-how" aria-labelledby="stack-title">
     <h2 id="stack-title">The platform, top to bottom</h2>
-    <ol class="ov-stack">
-${layers}
-    </ol>
+    <div class="ov-diagram">
+      <div class="ov-platform" role="group" aria-label="TAIL Robot Platform">
+        <p class="ov-label">TAIL Robot Platform</p>
+        ${box('nodes', nodes)}
+        ${box('framework', framework)}
+        <div class="ov-os" role="group" aria-label="${esc(os[0])}">
+          <p class="ov-label">${esc(os[0])}</p>
+          <div class="ov-os-row">
+            ${os[1].map((layer) => box('layer', layer)).join('\n            ')}
+          </div>
+        </div>
+      </div>
+      <span class="ov-arrow" aria-hidden="true">▲</span>
+      ${box('hardware', hardware)}
+    </div>
   </section>
   <section class="store-how" aria-labelledby="steps-title">
     <h2 id="steps-title">How it works</h2>

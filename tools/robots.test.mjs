@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { RobotError, loadRobots, validateRobot } from './robots.mjs';
-import { renderCategoryPage, renderChooseHome, renderOverviewPage, OVERVIEW_LAYERS, OVERVIEW_STEPS, renderRobotPage, renderSellHome, renderStoreHome } from './render.mjs';
+import { renderCategoryPage, renderChooseHome, renderOverviewPage, OVERVIEW_STEPS, renderRobotPage, renderSellHome, renderStoreHome } from './render.mjs';
 
 const site = { origin: 'https://tailrobotics.com', version: 'v0.9.0', assets: '/assets/abc', buildId: 'abc' };
 
@@ -273,10 +273,25 @@ describe('the two sides of the store', () => {
 describe('the overview page', () => {
   const html = renderOverviewPage({ site });
 
-  it('shows the platform as three layers, top to bottom, then the four steps, and leads on to the tutorials', () => {
-    const order = OVERVIEW_LAYERS.map(([title]) => html.indexOf(`<strong>${title}</strong>`));
-    expect(order.every((at, i) => at > 0 && (i === 0 || at > order[i - 1]))).toBe(true);
-    expect(OVERVIEW_LAYERS.map(([title]) => title)).toEqual(['Your robot', 'TAIL OS', 'Your board']);
+  it('draws TAIL OS inside TAIL Robot Platform, with the hardware platform outside both', () => {
+    const platform = html.indexOf('aria-label="TAIL Robot Platform"');
+    const os = html.indexOf('aria-label="TAIL OS"');
+    const hardware = html.indexOf('Hardware platform');
+    const platformEnd = html.indexOf('<span class="ov-arrow"');
+    expect(platform).toBeGreaterThan(0);
+    expect(os).toBeGreaterThan(platform);
+    expect(os).toBeLessThan(platformEnd);
+    expect(hardware).toBeGreaterThan(platformEnd);
+    for (const layer of ['Kernel', 'Drivers', 'BSP']) {
+      const at = html.indexOf(`<strong>${layer}</strong>`);
+      expect(at, layer).toBeGreaterThan(os);
+      expect(at, layer).toBeLessThan(platformEnd);
+    }
+    expect(html.indexOf('<strong>Framework</strong>')).toBeGreaterThan(platform);
+    expect(html.indexOf('lidar → brake → drive')).toBeLessThan(os);
+  });
+
+  it('then lists the four steps and leads on to the tutorials', () => {
     expect(html.match(/class="flow-step"/g)).toHaveLength(OVERVIEW_STEPS.length);
     expect(html).toContain('<a class="robot-get" href="/learn/">Get Started</a>');
     expect(html).toContain('<link rel="canonical" href="https://tailrobotics.com/overview/">');
