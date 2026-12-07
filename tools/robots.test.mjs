@@ -242,6 +242,8 @@ describe('the two sides of the store', () => {
     expect(nav).not.toContain('How it works');
     expect(nav).not.toContain('Learn TAIL');
     expect(sell).toContain('href="/robots/">Robot Store</a>');
+    expect(sell).toContain('<a class="robot-get" href="/learn/">Get Started</a>');
+    expect(sell).not.toContain('robot-get-alt');
     expect(sell).toMatch(/class="hdr-cta" href="mailto:support@tailrobotics.com[^"]*">Publish a robot<\/a>/);
     expect(sell).toContain('<h1 id="sell-title">Develop a robot and Publish it.</h1>');
     expect(sell.match(/class="flow-step"/g)).toHaveLength(6);

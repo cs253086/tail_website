@@ -704,8 +704,7 @@ export function renderSellHome({ site }) {
       <h1 id="sell-title">Develop a robot and Publish it.</h1>
       <p>Build it on TAIL Robot Platform, package it so anyone can build it again, and we review and list it in the store. Payments and payouts are not open yet: write to us and we will tell you when they are.</p>
       <div class="store-cta">
-        <a class="robot-get" href="${PUBLISH_MAIL}">Publish a robot</a>
-        <a class="robot-get robot-get-alt" href="/learn/">Learn TAIL</a>
+        <a class="robot-get" href="/learn/">Get Started</a>
       </div>
     </div>
   </section>
