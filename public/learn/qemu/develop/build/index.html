@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Development: Build the robot, QEMU — Learn TAIL</title>
+<meta name="description" content="A publisher, a node that reads two topics, and a node that publishes two.">
+<link rel="canonical" href="https://tailrobotics.com/learn/qemu/develop/build/">
+<meta property="og:title" content="Development: Build the robot, QEMU — Learn TAIL">
+<meta property="og:description" content="A publisher, a node that reads two topics, and a node that publishes two.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://tailrobotics.com/learn/qemu/develop/build/">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b1220" media="(prefers-color-scheme: dark)">
+<link rel="icon" type="image/svg+xml" href="/assets/81e7d46aa450/img/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="/assets/81e7d46aa450/css/style.css">
+<script type="module" src="/assets/81e7d46aa450/js/copy.js"></script>
+<script type="module" src="/assets/81e7d46aa450/js/reveal.js"></script>
+<script type="module" src="/assets/81e7d46aa450/js/loops.js"></script>
+<script type="module" src="/assets/81e7d46aa450/js/step-spy.js"></script>
+</head>
+<body class="page-store">
+<header class="hdr">
+  <div class="hdr-in">
+    <a class="brand" href="/"><span>TAIL</span><span class="brand-sub">Robots</span></a>
+    <nav class="hdr-nav" aria-label="Primary">
+      <a class="hdr-anchor" href="/sell/#how">How it works</a>
+      <a href="/learn/">Learn TAIL</a>
+      <a href="/robots/">Get a robot</a>
+      <a class="hdr-cta" href="mailto:support@tailrobotics.com?subject=List%20a%20robot">Publish a robot</a>
+    </nav>
+  </div>
+</header>
+<main class="store">
+  <article class="doc tutorial">
+    <div class="tutorial-nav">
+      <p class="tutorial-back"><a href="/learn/">Change platform</a> · QEMU · <a href="/learn/qemu/develop/">Development</a> · Needs: A Linux computer</p>
+      <ol class="path-bar" aria-label="Steps"><li><a href="#write-a-publisher">Write a publisher</a></li><li><a href="#write-a-node-that-reads-two-topics">Write a node that reads two topics</a></li><li><a href="#write-a-node-that-publishes-two-topics">Write a node that publishes two topics</a></li></ol>
+    </div>
+<h1 id="build-the-robot">Build the robot</h1>
+<h2 id="write-a-publisher">Write a publisher</h2>
+<p>A node declares its output on the parameter that publishes it. This one publishes a range reading every 20 ms. Save it as <code>/publisher.py</code>, as you saved the counter.</p>
+<pre><code class="language-python">from periodic import periodic, publish, run, monotonic_ns, Skip, Topic
+from tail_messages import Range, RANGE_INFRARED
+
+# The front ranger's readings, in the `range_front` frame.
+FROM_PYTHON = Topic(&quot;pair/from_python&quot;, Range, lane=&quot;kernel&quot;)
+
+count = 0
+
+
+@periodic(every=&quot;20ms&quot;, on_overrun=Skip)
+def sensor(reading=publish(FROM_PYTHON)):
+    global count
+    count += 1
+    reading.publish(Range.instance(stamp_ns=monotonic_ns(), radiation_type=RANGE_INFRARED,
+                                   field_of_view=0.05, min_range=0.02, max_range=4.0,
+                                   range=0.25 * count, variance=0.0))
+
+
+run()
+</code></pre>
+<p>On every release the body gets an <code>Out</code> in that parameter. <code>reading.publish(value)</code> hands it the release's value, and the framework publishes it once the body returns. A node that reads hardware stamps with <code>monotonic_ns()</code>, the instant it read the device.</p>
+<h2 id="write-a-node-that-reads-two-topics">Write a node that reads two topics</h2>
+<p><code>drive</code> passes the commanded velocity on while the range reading says the way is clear, and publishes a stop otherwise. Save it as <code>/drive.py</code>.</p>
+<pre><code class="language-python">from periodic import periodic, publish, run, subscribe, Skip, Topic
+from tail_messages import Range, Twist, Vector3
+
+# Velocity commands, in the `base_link` frame.
+CMD_VELOCITY = Topic(&quot;cmd/velocity&quot;, Twist, lane=&quot;kernel&quot;)
+# The front ranger's readings, in the `range_front` frame.
+SENSOR_RANGE = Topic(&quot;sensor/range&quot;, Range, lane=&quot;safe&quot;)
+# The velocity the drive is given, in the `base_link` frame.
+DRIVE_VELOCITY = Topic(&quot;drive/velocity&quot;, Twist, lane=&quot;safe&quot;)
+
+STOP_WITHIN_M = 0.3
+STILL = Vector3.instance(x=0.0, y=0.0, z=0.0)
+STOP = Twist.instance(linear=STILL, angular=STILL)
+
+
+@periodic(every=&quot;20ms&quot;, on_overrun=Skip)
+def drive(command=subscribe(CMD_VELOCITY, stale_after=&quot;310ms&quot;),
+          lidar=subscribe(SENSOR_RANGE, stale_after=&quot;70ms&quot;),
+          velocity=publish(DRIVE_VELOCITY)):
+    twist, reading = command.get(), lidar.get()
+    if twist is not None and reading is not None and reading.range &gt; STOP_WITHIN_M:
+        velocity.publish(twist)
+    else:
+        # The command or the range is absent or stale, or an obstacle is close.
+        velocity.publish(STOP)
+
+
+run()
+</code></pre>
+<p>Two inputs on two lanes, each with its own bound, and one output. A command may be 310 ms old and still be used. A range reading may be only 70 ms old. <code>get()</code> returns <code>None</code> both when nothing has arrived and when what it holds is too old, so one <code>else</code> branch covers a sensor that goes quiet and one that never came up.</p>
+<h2 id="write-a-node-that-publishes-two-topics">Write a node that publishes two topics</h2>
+<p><code>steer</code> steers towards x = 2 m. It commands a velocity on every release that has a usable odometry reading. On the releases when the robot stands still, it also reports where it stopped. Save it as <code>/steer.py</code>.</p>
+<pre><code class="language-python">from periodic import periodic, publish, run, subscribe, Payload, Skip, Topic
+from tail_messages import Odometry, Twist, Vector3
+
+DriveState = Payload(&quot;stamp_ns:u64 x:f64 y:f64&quot;, &quot;DriveState&quot;)
+
+# The robot's estimated pose and velocity, in the `odom` frame.
+ODOMETRY = Topic(&quot;odometry&quot;, Odometry, lane=&quot;safe&quot;)
+# Velocity commands, in the `base_link` frame.
+CMD_VELOCITY = Topic(&quot;cmd/velocity&quot;, Twist, lane=&quot;kernel&quot;)
+# Where the robot last stood still, in the `odom` frame.
+DRIVE_STATE = Topic(&quot;drive/state&quot;, DriveState, lane=&quot;kernel&quot;)
+
+GOAL_X_M = 2.0
+GAIN_PER_S = 0.5
+STILL_BELOW_M_S = 0.01
+
+# Built once and rewritten on every release: an output keeps a reference until the body
+# returns, and packs it then.
+velocity = Twist.instance(linear=Vector3.instance(x=0.0, y=0.0, z=0.0),
+                          angular=Vector3.instance(x=0.0, y=0.0, z=0.0))
+stop = DriveState.instance(stamp_ns=0, x=0.0, y=0.0)
+
+
+@periodic(every=&quot;20ms&quot;, on_overrun=Skip)
+def drive(odometry=subscribe(ODOMETRY, stale_after=&quot;50ms&quot;),
+          command=publish(CMD_VELOCITY),
+          state=publish(DRIVE_STATE)):
+    reading = odometry.get()
+    if reading is None:
+        return                          # absent or stale: neither output publishes
+    velocity.linear.x = GAIN_PER_S * (GOAL_X_M - reading.pose.position.x)
+    command.publish(velocity)
+    if abs(reading.twist.linear.x) &lt; STILL_BELOW_M_S:
+        stop.stamp_ns = reading.stamp_ns
+        stop.x, stop.y = reading.pose.position.x, reading.pose.position.y
+        state.publish(stop)
+
+
+run()
+</code></pre>
+<p>Run any of your nodes the way you ran the counter, in the background with <code>&amp;</code>. Start them in any order: a safe-lane input waits up to ten seconds for its publisher, and a kernel-lane input opens at once.</p>
+
+    <div class="tutorial-next"><span class="flow-who">You finished the path</span><a href="/learn/qemu/develop/plan/">Back: Plan the robot</a><a href="/docs/periodic-framework-python/">Read the reference</a></div>
+  </article>
+</main>
+<footer class="store-foot">
+  <a href="/robots/">Robots</a>
+  <a href="/sell/">Sell a robot</a>
+  <a href="mailto:support@tailrobotics.com">Support</a>
+</footer>
+<nav class="store-tabs" aria-label="Sections"><a href="/robots/">Robots</a><a href="/sell/" aria-current="page">Sell</a><a href="/ask/">Ask</a></nav>
+</body>
+</html>

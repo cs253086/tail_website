@@ -3,138 +3,48 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TAIL OS — real-time microkernel RTOS in Rust</title>
-<meta name="description" content="Microkernel Real-Time RUST Robot Safety. Ask anything about TAIL OS.">
+<title>TAIL — robots you can build on TAIL OS</title>
+<meta name="description" content="Get a robot from the store and build it, or develop a robot and sell it, on TAIL OS.">
 <link rel="canonical" href="https://tailrobotics.com/">
-<meta property="og:title" content="TAIL OS — real-time microkernel RTOS in Rust">
-<meta property="og:description" content="Microkernel Real-Time RUST Robot Safety. Ask anything about TAIL OS.">
+<meta property="og:title" content="TAIL — robots you can build on TAIL OS">
+<meta property="og:description" content="Get a robot from the store and build it, or develop a robot and sell it, on TAIL OS.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://tailrobotics.com/">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0b1220" media="(prefers-color-scheme: dark)">
-<link rel="icon" type="image/svg+xml" href="/assets/d9519e115778/img/favicon.svg">
+<link rel="icon" type="image/svg+xml" href="/assets/81e7d46aa450/img/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="/assets/d9519e115778/css/style.css">
-<script type="module" src="/assets/d9519e115778/js/copy.js"></script>
-<script type="module" src="/assets/d9519e115778/js/reveal.js"></script>
-<script type="module" src="/assets/d9519e115778/js/loops.js"></script>
+<link rel="stylesheet" href="/assets/81e7d46aa450/css/style.css">
+<script type="module" src="/assets/81e7d46aa450/js/copy.js"></script>
+<script type="module" src="/assets/81e7d46aa450/js/reveal.js"></script>
+<script type="module" src="/assets/81e7d46aa450/js/loops.js"></script>
 </head>
-<body class="page-home">
+<body class="page-store">
 <header class="hdr">
   <div class="hdr-in">
-    <a class="brand" href="/"><svg class="mark" viewBox="0 0 32 32" width="22" height="22" fill="none" aria-hidden="true"><path d="M4 8h24M4 16h16M4 24h8" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg><span>TAIL OS</span><span class="ver">v0.9.0</span></a>
-    
-    <nav class="hdr-nav" aria-label="Primary">
-      <a href="/docs/">Docs</a>
-      <details class="hdr-menu">
-        <summary class="hdr-menu-btn" aria-haspopup="true">
-          <span>Support</span>
-          <svg class="hdr-menu-chevron" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 6 4 4 4-4"/></svg>
-        </summary>
-        <div class="hdr-menu-panel">
-          <div class="hdr-menu-desc">Questions, hardware bring-up, or general inquiries:</div>
-          <a class="hdr-menu-action" href="mailto:support@tailrobotics.com">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
-            <span>Email us</span>
-          </a>
-          <span class="hdr-menu-sub mono">support@tailrobotics.com</span>
-        </div>
-      </details>
-    </nav>
+    <a class="brand" href="/"><span>TAIL</span><span class="brand-sub">Robots</span></a>
   </div>
 </header>
-<main>
-  <section class="hero">
-    <h1>TAIL OS</h1>
-    <p class="lede"><strong class="kw-kernel">Microkernel</strong> <strong class="kw-realtime">Real-Time</strong> <strong class="kw-rust">RUST</strong> <strong class="kw-robot">Robot</strong> <strong class="kw-safety">Safety</strong></p>
-
-    <form class="ask" action="/ask/" method="get" role="search">
-      <label class="ask-field">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-        <input type="search" name="q" placeholder="Ask anything about TAIL OS" aria-label="Ask a question about TAIL OS" autocomplete="off" autofocus>
-      </label>
-      <button class="ask-go" type="submit" aria-label="Ask">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-      </button>
-      <div class="chips">
-        <a class="chip" href="/ask/?q=How%20do%20I%20boot%20TAIL%20OS%20in%20QEMU%3F">How do I boot TAIL OS in QEMU?</a>
-        <a class="chip" href="/ask/?q=How%20do%20nodes%2C%20topics%20and%20lanes%20fit%20together%3F">How do nodes, topics and lanes fit together?</a>
-        <a class="chip" href="/ask/?q=How%20do%20I%20write%20a%20periodic%20node%20in%20Rust%3F">How do I write a periodic node in Rust?</a>
-        <a class="chip" href="/ask/?q=What%20does%20stale_after%20do%3F">What does stale_after do?</a>
-        <a class="chip" href="/ask/?q=What%20are%20KernelLane%2C%20SafeLane%20and%20FastLane%3F">What are KernelLane, SafeLane and FastLane?</a>
-      </div>
-    </form>
-  </section>
-
-
-  <section class="quick">
-    <div class="quick-head">
-      <h2>Boot TAIL OS in QEMU</h2>
-      <a href="/docs/quick-start/">Read the full guide</a>
+<main class="store">
+  <section class="choose" aria-labelledby="choose-title">
+    <h1 id="choose-title">What would you like to do?</h1>
+    <div class="choose-grid">
+      <a class="choose-card" href="/robots/">
+        <svg class="choose-art" viewBox="0 0 240 110" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="62" y="14" width="116" height="52" rx="16"/><circle cx="104" cy="40" r="6" fill="currentColor"/><circle cx="136" cy="40" r="6" fill="currentColor"/><circle cx="84" cy="84" r="14"/><circle cx="156" cy="84" r="14"/><path d="M30 100h180"/></svg>
+        <strong>Get a robot and build it</strong>
+        <span>Pick a robot from the store. It comes with print files, a manual, a parts list, software and build steps.</span>
+        <span class="choose-go">Browse robots</span>
+      </a>
+      <a class="choose-card" href="/sell/">
+        <svg class="choose-art" viewBox="0 0 240 110" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="40" cy="55" r="18"/><circle cx="120" cy="55" r="18"/><circle cx="200" cy="55" r="18" stroke-dasharray="3 9"/><path d="M60 55h40M140 55h40" /><path d="M34 55l5 5 9-10" stroke-width="4"/><path d="M114 55l5 5 9-10" stroke-width="4"/></svg>
+        <strong>Develop a robot and sell it</strong>
+        <span>Learn TAIL, package your robot, and have it reviewed and listed in the store.</span>
+        <span class="choose-go">Start developing</span>
+      </a>
     </div>
-    <pre class="term" data-copy="sudo apt-get install -y qemu-system-arm qemu-utils
-curl -O https://tailrobotics.com/downloads/run_tailos_qemu.sh
-chmod +x run_tailos_qemu.sh
-./run_tailos_qemu.sh"><code><span class="pr">$</span> sudo apt-get install -y qemu-system-arm qemu-utils
-<span class="pr">$</span> curl -O https://tailrobotics.com/downloads/run_tailos_qemu.sh
-<span class="pr">$</span> chmod +x run_tailos_qemu.sh
-<span class="pr">$</span> ./run_tailos_qemu.sh</code></pre>
-    <p class="quick-note">Exit with Ctrl-A, then X.</p>
-  </section>
-
-  <section class="docs-cards" aria-label="Documentation">
-      <a class="card" href="/docs/quick-start/">
-        <span class="card-t">Quick Start</span>
-        <span class="card-d">Boot TAIL OS in QEMU with one command, then look around its shell.</span>
-      </a>
-      <a class="card" href="/docs/installation/">
-        <span class="card-t">Installation</span>
-        <span class="card-d">Install the TAIL OS SDK and build your first application.</span>
-      </a>
-      <a class="card" href="/docs/robotics-overview/">
-        <span class="card-t">Robot Applications on TAIL OS: Concepts</span>
-        <span class="card-d">How a robot's programs fit together on TAIL OS: periodic and service programs, topics and lanes, and what runs where.</span>
-      </a>
-      <a class="card" href="/docs/periodic-framework-rust/">
-        <span class="card-t">Periodic Framework (Rust)</span>
-        <span class="card-d">Declare a period and let the framework own the timing loop, admission, freshness and the publish.</span>
-      </a>
-      <a class="card" href="/docs/periodic-framework-python/">
-        <span class="card-t">Periodic Framework (Python)</span>
-        <span class="card-d">Write periodic nodes in Python, with the same keys as the Rust API and on the same topics.</span>
-      </a>
-      <a class="card" href="/docs/aperiodic-framework-rust/">
-        <span class="card-t">Aperiodic Framework (Rust)</span>
-        <span class="card-d">Write a driver or service as a trait and one generated main, with clients that connect by name.</span>
-      </a>
-      <a class="card" href="/docs/device-framework-rust/">
-        <span class="card-t">Device Framework (Rust)</span>
-        <span class="card-d">Use GPIO, I2C, PWM and stepper devices by class and name, without touching board registers.</span>
-      </a>
-      <a class="card" href="/docs/shell-tools/">
-        <span class="card-t">Shell Tools</span>
-        <span class="card-d">Inspect and tune a running robot from the TAIL OS shell: topics, nodes, parameters and logs.</span>
-      </a>
-      <a class="card" href="/docs/qemu/">
-        <span class="card-t">Running TAIL OS in QEMU</span>
-        <span class="card-d">Boot the prebuilt image under QEMU on Ubuntu with a single command.</span>
-      </a>
-      <a class="card" href="/docs/raspberry-pi-3/">
-        <span class="card-t">Installing on Raspberry Pi 3</span>
-        <span class="card-d">Build an SD card image from the SDK and the BSP download, flash it, and boot on real hardware.</span>
-      </a>
-      <a class="card" href="/docs/license-guide/">
-        <span class="card-t">License Guide</span>
-        <span class="card-d">What the licence notice in TAIL OS source files means, and which files carry their own licence.</span>
-      </a>
   </section>
 </main>
-<footer class="ftr">
-  <span>TAIL OS &mdash; real-time OS in Rust</span>
-  <span class="ftr-sep" aria-hidden="true">/</span>
-  <span class="mono">v0.9.0</span>
-</footer>
 </body>
 </html>

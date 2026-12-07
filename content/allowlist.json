@@ -192,7 +192,7 @@
     }
   ],
   "store": {
-    "enabled": false,
-    "_comment": "The robot store is built only when this is true. Off until the store is ready to publish."
+    "enabled": true,
+    "_comment": "The robot store, sell and learn pages are built only when this is true."
   }
 }

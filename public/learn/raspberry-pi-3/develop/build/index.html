@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Development: Build the robot, Raspberry Pi 3 — Learn TAIL</title>
+<meta name="description" content="Lidar, brake and drive written, then all three running on your Pi.">
+<link rel="canonical" href="https://tailrobotics.com/learn/raspberry-pi-3/develop/build/">
+<meta property="og:title" content="Development: Build the robot, Raspberry Pi 3 — Learn TAIL">
+<meta property="og:description" content="Lidar, brake and drive written, then all three running on your Pi.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://tailrobotics.com/learn/raspberry-pi-3/develop/build/">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b1220" media="(prefers-color-scheme: dark)">
+<link rel="icon" type="image/svg+xml" href="/assets/81e7d46aa450/img/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="/assets/81e7d46aa450/css/style.css">
+<script type="module" src="/assets/81e7d46aa450/js/copy.js"></script>
+<script type="module" src="/assets/81e7d46aa450/js/reveal.js"></script>
+<script type="module" src="/assets/81e7d46aa450/js/loops.js"></script>
+<script type="module" src="/assets/81e7d46aa450/js/step-spy.js"></script>
+</head>
+<body class="page-store">
+<header class="hdr">
+  <div class="hdr-in">
+    <a class="brand" href="/"><span>TAIL</span><span class="brand-sub">Robots</span></a>
+    <nav class="hdr-nav" aria-label="Primary">
+      <a class="hdr-anchor" href="/sell/#how">How it works</a>
+      <a href="/learn/">Learn TAIL</a>
+      <a href="/robots/">Get a robot</a>
+      <a class="hdr-cta" href="mailto:support@tailrobotics.com?subject=List%20a%20robot">Publish a robot</a>
+    </nav>
+  </div>
+</header>
+<main class="store">
+  <article class="doc tutorial">
+    <div class="tutorial-nav">
+      <p class="tutorial-back"><a href="/learn/">Change platform</a> · Raspberry Pi 3 · <a href="/learn/raspberry-pi-3/develop/">Development</a> · Needs: A Raspberry Pi 3</p>
+      <ol class="path-bar" aria-label="Steps"><li><a href="#write-a-publisher-lidar">Write a publisher: lidar</a></li><li><a href="#write-a-subscriber-brake">Write a subscriber: brake</a></li><li><a href="#write-a-node-with-two-inputs-drive">Write a node with two inputs: drive</a></li><li><a href="#put-all-three-on-the-image-and-run-them">Put all three on the image and run them</a></li></ol>
+    </div>
+<h1 id="build-the-robot">Build the robot</h1>
+<h2 id="write-a-publisher-lidar">Write a publisher: lidar</h2>
+<p><code>lidar</code> reads a sensor every 20 ms and publishes the reading, stamped with the time it was taken. This is the whole program, saved as <code>app/lidar/src/main.rs</code>.</p>
+<pre><code class="language-rust">// app/lidar/src/main.rs
+
+#[path = &quot;../../robot_topics.rs&quot;]
+mod robot_topics;
+
+use periodic::{periodic, Out};
+use robot_topics::{Range, SENSOR_RANGE};
+
+#[periodic(every = &quot;20ms&quot;, on_overrun = Skip)]
+fn lidar(#[publish(SENSOR_RANGE)] range: Out&lt;Range&gt;) {
+    range.publish(Range {
+        stamp_ns: periodic::monotonic_ns(),
+        radiation_type: Range::INFRARED,
+        field_of_view: 0.05,
+        min_range: 0.02,
+        max_range: 8.0,
+        range: 4.2,
+        variance: 0.0,
+    });
+}
+</code></pre>
+<p>A node that reads hardware stamps its output with <code>periodic::monotonic_ns()</code>, the instant it read the device.</p>
+<h2 id="write-a-subscriber-brake">Write a subscriber: brake</h2>
+<p><code>brake</code> reads <code>sensor/range</code> every 20 ms and brakes on it. Save it as <code>app/brake/src/main.rs</code>.</p>
+<pre><code class="language-rust">// app/brake/src/main.rs
+
+#[path = &quot;../../robot_topics.rs&quot;]
+mod robot_topics;
+
+use periodic::{periodic, Cycle};
+use robot_topics::{Range, SENSOR_RANGE};
+
+#[periodic(every = &quot;20ms&quot;, on_overrun = Skip)]
+fn brake(#[subscribe(SENSOR_RANGE, stale_after = &quot;70ms&quot;)] lidar: Cycle&lt;Range&gt;) {
+    match lidar.get() {
+        Some(reading) =&gt; brake_for(reading.range),
+        None =&gt; brake_for(0.0), // absent or stale
+    }
+}
+
+// Your actuator call goes here: brake for an obstacle `range` metres away, 0 meaning now.
+fn brake_for(_range: f32) {}
+</code></pre>
+<p><code>stale_after</code> says how old a reading may be before it counts as absent. When the sensor goes quiet, <code>get()</code> returns <code>None</code>, so the fail-safe arm runs.</p>
+<h2 id="write-a-node-with-two-inputs-drive">Write a node with two inputs: drive</h2>
+<p><code>drive</code> stops for obstacles. It reads a velocity command on the kernel lane and a range reading on the safe lane, each with its own freshness bound. It keeps a device handle between releases. Save it as <code>app/drive/src/main.rs</code>.</p>
+<pre><code class="language-rust">// app/drive/src/main.rs
+
+#[path = &quot;../../robot_topics.rs&quot;]
+mod robot_topics;
+
+use periodic::{periodic, Cycle};
+use robot_topics::{Range, Twist, CMD_VELOCITY, SENSOR_RANGE};
+
+/// The range inside which whatever is ahead is an obstacle [m].
+const STOP_WITHIN: f32 = 0.3;
+
+/// The motor driver, and the speed it was last given.
+struct Motors {
+    speed: f64,
+}
+
+impl Motors {
+    /// The motors, at rest. Claim the device here.
+    fn attach() -&gt; Self {
+        Motors { speed: 0.0 }
+    }
+
+    /// Drive at the commanded forward speed [m/s].
+    fn drive(&amp;mut self, twist: &amp;Twist) {
+        self.speed = twist.linear.x;
+    }
+
+    /// Stop, if moving.
+    fn stop(&amp;mut self) {
+        if self.speed != 0.0 {
+            self.speed = 0.0;
+        }
+    }
+}
+
+#[periodic(every = &quot;20ms&quot;, on_overrun = Skip, safety, init = Motors::attach())]
+fn drive(
+    motors: &amp;mut Motors,
+    #[subscribe(CMD_VELOCITY, stale_after = &quot;310ms&quot;)] command: Cycle&lt;Twist&gt;,
+    #[subscribe(SENSOR_RANGE, stale_after = &quot;70ms&quot;)] range: Cycle&lt;Range&gt;,
+) {
+    match (command.get(), range.get()) {
+        (Some(twist), Some(range)) if range.range &gt; STOP_WITHIN =&gt; motors.drive(twist),
+        _ =&gt; motors.stop(), // no usable command, no usable range, or an obstacle
+    }
+}
+</code></pre>
+<p>A command may be 310 ms old and still be used. A range reading may be only 70 ms old. One <code>match</code> arm covers every way either input can be missing.</p>
+<h2 id="put-all-three-on-the-image-and-run-them">Put all three on the image and run them</h2>
+<p>Add these three lines to the <code>[disk]</code> section of <code>tail.build</code>, then build the image, flash it and boot, as before.</p>
+<pre><code class="language-text">/usr/bin/lidar=lidar
+/usr/bin/brake=brake
+/usr/bin/drive=drive
+</code></pre>
+<p>At the shell, start the nodes in the background, in any order.</p>
+<pre><code class="language-text">lidar &amp;
+brake &amp;
+drive &amp;
+</code></pre>
+<p>No program names another: the framework opens each topic and waits for its publisher. Nothing here publishes <code>cmd/velocity</code>, so <code>drive</code> runs and stays stopped, because that input is absent.</p>
+
+    <div class="tutorial-next"><span class="flow-who">You finished the path</span><a href="/learn/raspberry-pi-3/develop/plan/">Back: Plan the robot</a><a href="/docs/periodic-framework-rust/">Read the reference</a></div>
+  </article>
+</main>
+<footer class="store-foot">
+  <a href="/robots/">Robots</a>
+  <a href="/sell/">Sell a robot</a>
+  <a href="mailto:support@tailrobotics.com">Support</a>
+</footer>
+<nav class="store-tabs" aria-label="Sections"><a href="/robots/">Robots</a><a href="/sell/" aria-current="page">Sell</a><a href="/ask/">Ask</a></nav>
+</body>
+</html>
