@@ -243,6 +243,8 @@ describe('the two sides of the store', () => {
     expect(sell).toMatch(/class="hdr-cta" href="mailto:support@tailrobotics.com[^"]*">Publish a robot<\/a>/);
     expect(sell).toContain('<h1 id="sell-title">Develop a robot and sell it.</h1>');
     expect(sell.match(/class="flow-step"/g)).toHaveLength(5);
+    expect(sell).toContain('<strong>Learn TAIL</strong><span class="flow-who">You</span></li>');
+    expect(sell).toContain('<strong>Listed in the store</strong><span class="flow-who">TAIL</span></li>');
     expect(sell.match(/flow-later/g)).toHaveLength(1);
     expect(sell).toContain('Payments are not open yet.');
   });

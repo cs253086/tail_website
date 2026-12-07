@@ -681,11 +681,11 @@ ${html}
 // handed over. Payments and payouts do not exist yet, so the last step is drawn
 // dashed and marked "Coming", and the page says what happens today and no more.
 const SELL_FLOW = [
-  ['Learn TAIL', 'You', 'Read the quick start and the SDK guides.'],
-  ['Build it', 'You', 'Make your robot work on a supported board.'],
-  ['Package it', 'You', 'Print files, manual, parts list, software and safety notes.'],
-  ['We review it', 'TAIL', 'We check the safety notes and the build.'],
-  ['Listed in the store', 'TAIL', 'Builders find it, print it and build it.'],
+  ['Learn TAIL', 'You'],
+  ['Build it', 'You'],
+  ['Package it', 'You'],
+  ['We review it', 'TAIL'],
+  ['Listed in the store', 'TAIL'],
 ];
 
 export function renderSellHome({ site }) {
@@ -699,7 +699,7 @@ export function renderSellHome({ site }) {
     main: `  <section class="store-hero store-hero-solo" aria-labelledby="sell-title">
     <div class="store-hero-text">
       <h1 id="sell-title">Develop a robot and sell it.</h1>
-      <p>Build it on TAIL OS, package it so anyone can build it again, and we review and list it in the store. Payments and payouts are not open yet: write to us and we will tell you when they are.</p>
+      <p>Build it on TAIL Robot Platform, package it so anyone can build it again, and we review and list it in the store. Payments and payouts are not open yet: write to us and we will tell you when they are.</p>
       <div class="store-cta">
         <a class="robot-get" href="${PUBLISH_MAIL}">Publish a robot</a>
         <a class="robot-get robot-get-alt" href="/learn/">Learn TAIL</a>
@@ -710,7 +710,7 @@ export function renderSellHome({ site }) {
     <h2 id="how-title">How it works</h2>
     <p class="store-sub">From your idea to a listed robot, in this order.</p>
     <ol class="flow">
-${SELL_FLOW.map(([title, who, body], i) => `      <li class="flow-step"><span class="store-n">${i + 1}</span><strong>${esc(title)}</strong><span class="flow-who">${esc(who)}</span><span>${esc(body)}</span></li>`).join('\n')}
+${SELL_FLOW.map(([title, who], i) => `      <li class="flow-step"><span class="store-n">${i + 1}</span><strong>${esc(title)}</strong><span class="flow-who">${esc(who)}</span></li>`).join('\n')}
       <li class="flow-step flow-later"><span class="store-n">6</span><strong>Buyers pay and download</strong><span class="flow-who">Coming</span><span>Payments are not open yet. Today we review and list.</span></li>
     </ol>
   </section>

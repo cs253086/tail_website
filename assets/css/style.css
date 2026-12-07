@@ -983,7 +983,7 @@ video.robot-picture { object-fit: contain; background: #e8f1fb; }
 .store-how ol.flow { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; }
 .flow-step { position: relative; display: flex; flex-direction: column; gap: 8px; background: var(--s-surface); border: 1px solid var(--border); border-radius: 16px; padding: 20px; }
 .flow-step strong { font-size: 18px; font-weight: 600; }
-.flow-step > span:last-child { color: var(--s-ink-2); font-size: 15px; }
+.flow-step > span:last-child:not(.flow-who) { color: var(--s-ink-2); font-size: 15px; }
 .flow-step:not(:last-child)::after { content: ""; position: absolute; top: 34px; right: -15px; width: 14px; height: 2px; background: var(--s-ink-3); }
 .flow-who { align-self: flex-start; font: 500 11px/1 var(--mono); letter-spacing: 0.04em; text-transform: uppercase; color: var(--s-ink-3); }
 .flow-later { background: transparent; border: 2px dashed var(--s-ink-3); }
