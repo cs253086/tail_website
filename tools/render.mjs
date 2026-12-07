@@ -721,53 +721,52 @@ ${SELL_FLOW.map(([title, who, description], i) => `      <li class="flow-step"><
   });
 }
 
-// The platform in one picture and four cards. The diagram is drawn at build
-// time (tools/diagram.mjs), so the page needs no script.
-export const OVERVIEW_DIAGRAM = `flowchart LR
-  board["Your board<br/>QEMU or Raspberry Pi 3"]
-  os["TAIL OS"]
-  nodes["Nodes<br/>small programs"]
-  topics["Topics<br/>messages between nodes"]
-  robot["Your robot"]
-  store["Robot Store"]
-  board --> os --> nodes
-  nodes <--> topics
-  nodes --> robot
-  robot -->|"package and publish"| store
-`;
-
-export const OVERVIEW_CARDS = [
-  ['Nodes', 'A robot is a set of small programs. Each one does one job: read a sensor, plan, drive.'],
-  ['Topics', 'Nodes talk by publishing and reading messages on named topics, so you can swap one without touching the rest.'],
-  ['Boards', 'Try it in QEMU on your computer, then run the same nodes on a Raspberry Pi 3.'],
-  ['Store', 'Package your robot with print files, a manual and a parts list, and we review and list it.'],
+// The platform as a stack, top to bottom, then the same thing as four steps.
+// The example nodes are the ones the tutorials build (lidar, brake, drive).
+export const OVERVIEW_LAYERS = [
+  ['Your robot', 'Small programs called nodes, each with one job.', 'nodes'],
+  ['TAIL OS', 'Runs the nodes and carries their messages, called topics.', 'os'],
+  ['Your board', 'QEMU on your computer, or a Raspberry Pi 3.', 'board'],
 ];
 
-export function renderOverviewPage({ site, diagram }) {
-  const cards = OVERVIEW_CARDS.map(([title, text]) => `      <li class="flow-step"><strong>${esc(title)}</strong><span class="flow-desc">${esc(text)}</span></li>`).join('\n');
+export const OVERVIEW_STEPS = [
+  ['Write nodes', 'Each node does one job: read a sensor, decide, drive.'],
+  ['Connect them', 'A node publishes a topic. Any node can read it.'],
+  ['Run it', 'TAIL OS starts the nodes on your board. Try it in QEMU first.'],
+  ['Publish it', 'Package the robot. We review it and list it in the store.'],
+];
+
+export function renderOverviewPage({ site }) {
+  const nodes = ['lidar', 'brake', 'drive'].map((name) => `<span class="ov-node">${name}</span>`).join('<span class="ov-topic" aria-hidden="true">→</span>');
+  const layers = OVERVIEW_LAYERS.map(([title, text, kind]) => `      <li class="ov-layer ov-${kind}"><strong>${esc(title)}</strong><span>${esc(text)}</span>${kind === 'nodes' ? `<span class="ov-chips">${nodes}</span>` : ''}</li>`).join('\n');
+  const steps = OVERVIEW_STEPS.map(([title, text], i) => `      <li class="flow-step"><span class="store-n">${i + 1}</span><strong>${esc(title)}</strong><span class="flow-desc">${esc(text)}</span></li>`).join('\n');
   return storeShell({
     site,
     side: 'sell',
     title: 'Overview — TAIL Robot Platform',
-    description: 'TAIL Robot Platform in one page: TAIL OS runs small programs called nodes on your board, and you can package the robot and publish it.',
+    description: 'TAIL Robot Platform in one page: your nodes run on TAIL OS, which runs on your board.',
     canonical: `${site.origin}/overview/`,
     active: 'sell',
     main: `  <section class="store-hero store-hero-solo" aria-labelledby="overview-title">
     <div class="store-hero-text">
       <h1 id="overview-title">TAIL Robot Platform.</h1>
-      <p>TAIL OS runs your robot's programs on a small board. You write them, try them on your computer, then package the robot and publish it.</p>
+      <p>Your robot is a few small programs. TAIL OS runs them on a board and lets them talk to each other.</p>
       <div class="store-cta">
         <a class="robot-get" href="/learn/">Get Started</a>
       </div>
     </div>
   </section>
-  <section class="store-how overview-picture" aria-label="How the platform fits together">
-    <figure class="diagram">${diagram}</figure>
+  <section class="store-how" aria-labelledby="stack-title">
+    <h2 id="stack-title">The platform, top to bottom</h2>
+    <ol class="ov-stack">
+${layers}
+    </ol>
   </section>
-  <section class="store-how" aria-label="The parts">
-    <ul class="flow overview-cards">
-${cards}
-    </ul>
+  <section class="store-how" aria-labelledby="steps-title">
+    <h2 id="steps-title">How it works</h2>
+    <ol class="flow">
+${steps}
+    </ol>
   </section>`,
   });
 }

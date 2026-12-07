@@ -18,7 +18,7 @@ import { buildIndex } from './bm25.mjs';
 import { chunkMarkdown } from './chunk.mjs';
 import { lessons, loadPlatforms, verifyPlatform } from './tutorials.mjs';
 import { diagramFenceRule, diagramSources, renderDiagrams } from './diagram.mjs';
-import { renderAsk, renderCategoryPage, renderChooseHome, renderDoc, renderDocsIndex, renderHome, renderNotFound, renderRedirects, renderLearnHome, renderOverviewPage, OVERVIEW_DIAGRAM, renderRobotPage, renderSellHome, renderStageHub, renderStoreHome, renderTutorialPage } from './render.mjs';
+import { renderAsk, renderCategoryPage, renderChooseHome, renderDoc, renderDocsIndex, renderHome, renderNotFound, renderRedirects, renderLearnHome, renderOverviewPage, renderRobotPage, renderSellHome, renderStageHub, renderStoreHome, renderTutorialPage } from './render.mjs';
 import { CATEGORIES, loadRobots } from './robots.mjs';
 import { sectionsFrom } from './sections.mjs';
 
@@ -214,8 +214,7 @@ write(join(PUBLIC, 'docs', 'index.html'), renderDocsIndex({ site, docs }));
 if (storeEnabled) {
   write(join(PUBLIC, 'robots', 'index.html'), renderStoreHome({ site, robots }));
   write(join(PUBLIC, 'develop', 'index.html'), renderSellHome({ site }));
-  const overviewSvgs = await renderDiagrams([OVERVIEW_DIAGRAM]);
-  write(join(PUBLIC, 'overview', 'index.html'), renderOverviewPage({ site, diagram: overviewSvgs.get(OVERVIEW_DIAGRAM) }));
+  write(join(PUBLIC, 'overview', 'index.html'), renderOverviewPage({ site }));
   write(join(PUBLIC, 'learn', 'index.html'), renderLearnHome({ site, platforms }));
   for (const platform of readyPlatforms) {
     platform.lessons.forEach((lesson, i) => {
