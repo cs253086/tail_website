@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { RobotError, loadRobots, validateRobot } from './robots.mjs';
-import { renderCategoryPage, renderChooseHome, renderRobotPage, renderSellHome, renderStoreHome } from './render.mjs';
+import { renderCategoryPage, renderChooseHome, renderOverviewPage, OVERVIEW_DIAGRAM, OVERVIEW_CARDS, renderRobotPage, renderSellHome, renderStoreHome } from './render.mjs';
 
 const site = { origin: 'https://tailrobotics.com', version: 'v0.9.0', assets: '/assets/abc', buildId: 'abc' };
 
@@ -243,7 +243,7 @@ describe('the two sides of the store', () => {
     expect(nav).not.toContain('Learn TAIL');
     expect(sell).toContain('href="/robots/">Robot Store</a>');
     expect(sell).toContain('<a class="robot-get" href="/learn/">Get Started</a>');
-    expect(sell).not.toContain('robot-get-alt');
+    expect(sell).toContain('<a class="robot-get robot-get-alt" href="/overview/">Overview</a>');
     expect(sell).toMatch(/class="hdr-cta" href="mailto:support@tailrobotics.com[^"]*">Publish a robot<\/a>/);
     expect(sell).toContain('<h1 id="sell-title">Develop a robot and Publish it.</h1>');
     expect(sell.match(/class="flow-step"/g)).toHaveLength(6);
@@ -267,5 +267,20 @@ describe('the two sides of the store', () => {
       expect(page).not.toMatch(/\sstyle="/);
       expect(page).not.toMatch(/<script(?![^>]*\bsrc=)/);
     }
+  });
+});
+
+describe('the overview page', () => {
+  const html = renderOverviewPage({ site, diagram: '<svg role="img"></svg>' });
+
+  it('shows the platform as a drawing, then one card per part, and leads on to the tutorials', () => {
+    expect(html).toContain('<figure class="diagram"><svg role="img"></svg></figure>');
+    expect(html.match(/class="flow-step"/g)).toHaveLength(OVERVIEW_CARDS.length);
+    expect(html).toContain('<a class="robot-get" href="/learn/">Get Started</a>');
+    expect(html).toContain('<link rel="canonical" href="https://tailrobotics.com/overview/">');
+  });
+
+  it('draws a diagram that names the board, TAIL OS, nodes, topics and the store', () => {
+    for (const word of ['QEMU', 'TAIL OS', 'Nodes', 'Topics', 'Robot Store']) expect(OVERVIEW_DIAGRAM).toContain(word);
   });
 });

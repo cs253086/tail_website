@@ -601,6 +601,11 @@ img, svg { display: block; max-width: 100%; }
   margin: 0 0 18px; padding: 22px 18px; overflow-x: auto;
   background: var(--bg-soft); border: 1px solid var(--border); border-radius: var(--radius);
 }
+.overview-picture figure.diagram { margin: 0; padding: 22px 18px; overflow-x: auto; background: var(--s-surface); border: 1px solid var(--border); border-radius: 20px; }
+.store-how ul.overview-cards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.overview-cards .flow-step::after { display: none; }
+@media (max-width: 980px) { .store-how ul.overview-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .store-how ul.overview-cards { grid-template-columns: minmax(0, 1fr); } }
 .diagram svg { display: block; margin: 0 auto; max-width: 100%; height: auto; font-family: Arial, Helvetica, sans-serif; }
 /* On a phone a wide drawing keeps its own size and scrolls, rather than shrinking
    its 16px labels below what can be read. */

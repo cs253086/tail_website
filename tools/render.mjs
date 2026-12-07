@@ -705,6 +705,7 @@ export function renderSellHome({ site }) {
       <p>Build it on TAIL Robot Platform, package it so anyone can build it again, and we review and list it in the store. Payments and payouts are not open yet: write to us and we will tell you when they are.</p>
       <div class="store-cta">
         <a class="robot-get" href="/learn/">Get Started</a>
+        <a class="robot-get robot-get-alt" href="/overview/">Overview</a>
       </div>
     </div>
   </section>
@@ -717,6 +718,57 @@ ${SELL_FLOW.map(([title, who, description], i) => `      <li class="flow-step"><
     </ol>
   </section>
   <p class="store-dev">Questions? <a href="/ask/">Ask here</a> or <a href="mailto:support@tailrobotics.com">email support</a>.</p>`,
+  });
+}
+
+// The platform in one picture and four cards. The diagram is drawn at build
+// time (tools/diagram.mjs), so the page needs no script.
+export const OVERVIEW_DIAGRAM = `flowchart LR
+  board["Your board<br/>QEMU or Raspberry Pi 3"]
+  os["TAIL OS"]
+  nodes["Nodes<br/>small programs"]
+  topics["Topics<br/>messages between nodes"]
+  robot["Your robot"]
+  store["Robot Store"]
+  board --> os --> nodes
+  nodes <--> topics
+  nodes --> robot
+  robot -->|"package and publish"| store
+`;
+
+export const OVERVIEW_CARDS = [
+  ['Nodes', 'A robot is a set of small programs. Each one does one job: read a sensor, plan, drive.'],
+  ['Topics', 'Nodes talk by publishing and reading messages on named topics, so you can swap one without touching the rest.'],
+  ['Boards', 'Try it in QEMU on your computer, then run the same nodes on a Raspberry Pi 3.'],
+  ['Store', 'Package your robot with print files, a manual and a parts list, and we review and list it.'],
+];
+
+export function renderOverviewPage({ site, diagram }) {
+  const cards = OVERVIEW_CARDS.map(([title, text]) => `      <li class="flow-step"><strong>${esc(title)}</strong><span class="flow-desc">${esc(text)}</span></li>`).join('\n');
+  return storeShell({
+    site,
+    side: 'sell',
+    title: 'Overview — TAIL Robot Platform',
+    description: 'TAIL Robot Platform in one page: TAIL OS runs small programs called nodes on your board, and you can package the robot and publish it.',
+    canonical: `${site.origin}/overview/`,
+    active: 'sell',
+    main: `  <section class="store-hero store-hero-solo" aria-labelledby="overview-title">
+    <div class="store-hero-text">
+      <h1 id="overview-title">TAIL Robot Platform.</h1>
+      <p>TAIL OS runs your robot's programs on a small board. You write them, try them on your computer, then package the robot and publish it.</p>
+      <div class="store-cta">
+        <a class="robot-get" href="/learn/">Get Started</a>
+      </div>
+    </div>
+  </section>
+  <section class="store-how overview-picture" aria-label="How the platform fits together">
+    <figure class="diagram">${diagram}</figure>
+  </section>
+  <section class="store-how" aria-label="The parts">
+    <ul class="flow overview-cards">
+${cards}
+    </ul>
+  </section>`,
   });
 }
 
