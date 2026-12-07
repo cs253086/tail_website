@@ -239,7 +239,7 @@ describe('the two sides of the store', () => {
 
   it('gives the developer side its own header, with Learn TAIL, the way across and Publish', () => {
     expect(sell).toContain('href="/learn/">Learn TAIL</a>');
-    expect(sell).toContain('href="/robots/">Get a robot</a>');
+    expect(sell).toContain('href="/robots/">Robot Store</a>');
     expect(sell).toMatch(/class="hdr-cta" href="mailto:support@tailrobotics.com[^"]*">Publish a robot<\/a>/);
     expect(sell).toContain('<h1 id="sell-title">Develop a robot and Publish it.</h1>');
     expect(sell.match(/class="flow-step"/g)).toHaveLength(6);
