@@ -403,11 +403,7 @@ draws a tile in `color` when it has no `image`. A listing may also give a `loop`
 played muted over its still `image`, only while the card is mostly in view, and never for a reader who asks for
 reduced motion (`assets/js/loops.js`). A thumbnail is a short loop of the real robot working, or its still. A
 listing whose picture or loop is an animation rather than footage sets `illustration: true`, and its page says
-so; the store never presents an animation as a photo or a video of a built robot. The developer page's explainer
-video is the same kind of animation and is labelled as one. It is recorded from the steps the page draws
-(`SELL_FLOW` and `SELL_LATER` in `tools/render.mjs`) by `npm run video:sell`, which also writes its still and
-`content/sell-video.json`, the steps it shows; a test fails when the page's steps change and the video was not
-recorded again.
+so; the store never presents an animation as a photo or a video of a built robot.
 
 **Colour and contrast.** Text must reach 4.5:1 against its background, in both themes. A filled control
 carries white text, so its fill is `--accent-fill`, a darker blue in dark mode than the `--accent` used for text
@@ -420,7 +416,7 @@ and outlines there, which would not reach 4.5:1 under white. A control that can 
 | `/` with the store on | Two choices and nothing else: "Get a robot and build it" (`/robots/`) and "Develop a robot and Publish it" (`/develop/`). Each side has its own header and navigation. The store is off, and `/` is the page above, until `store.enabled` is true in the allowlist, which is set only once a real robot is listed. |
 | `/robots/` | The store: a featured robot, one scrolling row per category (Mobile, Arms, Sensors, Drones, Education; an empty one reads "Coming soon"), "How it works", then "Every robot includes". A robot with a `loop` shows it as a muted looping video over its still `image`, played only while in view and never under reduced motion. A robot flagged `illustration` says its video is an animation. |
 | `/category/<name>/` | The robots of one category. |
-| `/develop/` | The developer side: six steps drawn at build time (four the developer does, two TAIL does) and a dashed seventh for payments, a short explainer video, and a mailto to publish. Payments and payouts do not exist yet, and the page says so. It was `/sell/` until 2026-12-07; `/sell/` and `/sell` redirect to it (301, `_redirects`). |
+| `/develop/` | The developer side: six steps drawn at build time (four the developer does, two TAIL does) and a dashed seventh for payments, and a mailto to publish. Payments and payouts do not exist yet, and the page says so. It was `/sell/` until 2026-12-07; `/sell/` and `/sell` redirect to it (301, `_redirects`). |
 | `/learn/` | "Where will TAIL OS run?": one card per platform (§9.4). |
 | `/learn/<platform>/<page>/` | One page of that platform's path: Install is a lesson, Development a hub of big stage cards. |
 | `/learn/<platform>/develop/<stage>/` | One lesson of Development (first node, plan the robot, build the robot). |

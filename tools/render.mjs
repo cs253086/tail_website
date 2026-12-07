@@ -681,7 +681,7 @@ ${html}
 // What a developer does here, in the order they do it, and who acts at each
 // step. Payments and payouts do not exist yet, so the last step, SELL_LATER, is
 // drawn dashed and marked "Coming", and the page says what happens today and no
-// more. The explainer video is recorded from these two by tools/sell-video.mjs.
+// more.
 export const SELL_FLOW = [
   ['Learn TAIL', 'You'],
   ['Build Robot', 'You'],
@@ -718,11 +718,6 @@ export function renderSellHome({ site }) {
 ${SELL_FLOW.map(([title, who], i) => `      <li class="flow-step"><span class="store-n">${i + 1}</span><strong>${esc(title)}</strong><span class="flow-who">${esc(who)}</span></li>`).join('\n')}
       <li class="flow-step flow-later"><span class="store-n">${SELL_FLOW.length + 1}</span><strong>${esc(SELL_LATER[0])}</strong><span class="flow-who">${esc(SELL_LATER[1])}</span><span>${esc(SELL_LATER[2])}</span></li>
     </ol>
-  </section>
-  <section class="sell-video" aria-label="Animated explainer of how publishing a robot works">
-    <video controls preload="none" playsinline poster="/robots/images/sell-flow.png" width="960" height="540">
-      <source src="/robots/loops/sell-flow.webm" type="video/webm">
-    </video>
   </section>
   <p class="store-dev">Questions? <a href="/ask/">Ask here</a> or <a href="mailto:support@tailrobotics.com">email support</a>.</p>`,
   });

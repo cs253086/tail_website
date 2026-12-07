@@ -1,10 +1,9 @@
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { RobotError, loadRobots, validateRobot } from './robots.mjs';
-import { SELL_FLOW, SELL_LATER, renderCategoryPage, renderChooseHome, renderRobotPage, renderSellHome, renderStoreHome } from './render.mjs';
+import { renderCategoryPage, renderChooseHome, renderRobotPage, renderSellHome, renderStoreHome } from './render.mjs';
 
 const site = { origin: 'https://tailrobotics.com', version: 'v0.9.0', assets: '/assets/abc', buildId: 'abc' };
 
@@ -252,25 +251,11 @@ describe('the two sides of the store', () => {
     expect(sell).toContain('Payments are not open yet.');
   });
 
-  it('shows in its explainer video the steps its cards show', () => {
-    const record = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'content', 'sell-video.json'), 'utf8'));
-    expect({ steps: record.steps, later: record.later }, 'the video shows other steps than the page: run npm run video:sell')
-      .toEqual({ steps: SELL_FLOW, later: SELL_LATER });
-  });
-
   it('promises no payment, payout or command that does not exist yet', () => {
     expect(sell).toContain('Payments and payouts are not open yet');
     expect(sell).not.toMatch(/tail (new|flash|publish)/);
     expect(sell).not.toMatch(/simulat/i);
     expect(sell).not.toMatch(/one command/);
-  });
-
-  it('explains the flow in a video that is not autoplayed, with no caption or heading of its own', () => {
-    expect(sell).toMatch(/<video controls preload="none"[^>]*poster="\/robots\/images\/sell-flow.png"/);
-    expect(sell).not.toMatch(/<video[^>]*autoplay/);
-    expect(sell).not.toContain('See the flow');
-    expect(sell).not.toContain('An animated explainer');
-    expect(sell).not.toContain('What a listing needs');
   });
 
   it('keeps the CSP on both pages', () => {
