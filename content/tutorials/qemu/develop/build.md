@@ -2,7 +2,7 @@
 
 ## Write a publisher
 
-A node declares its output on the parameter that publishes it. This one publishes a range reading every 20 ms. Save it as `/publisher.py`, as you saved the counter.
+A node declares its output on the parameter that publishes it. This one publishes a range reading every 20 ms. Save it as `/publisher.py`, as you saved the counter. The reading is simulated, a range that grows with the count, so it needs no sensor.
 
 ```python
 from periodic import periodic, publish, run, monotonic_ns, Skip, Topic
@@ -111,4 +111,4 @@ def drive(odometry=subscribe(ODOMETRY, stale_after="50ms"),
 run()
 ```
 
-Run any of your nodes the way you ran the counter, in the background with `&`. Start them in any order: a safe-lane input waits up to ten seconds for its publisher, and a kernel-lane input opens at once.
+Run any of your nodes the way you ran the counter, in the background with `&`. Start the publisher first, or start them all within ten seconds: a safe-lane input waits up to ten seconds for its publisher, and a node that waited that long exits with an error. A kernel-lane input opens at once.

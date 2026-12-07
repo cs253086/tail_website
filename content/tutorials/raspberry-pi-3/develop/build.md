@@ -29,6 +29,8 @@ fn lidar(#[publish(SENSOR_RANGE)] range: Out<Range>) {
 
 A node that reads hardware stamps its output with `periodic::monotonic_ns()`, the instant it read the device.
 
+The device calls in this lesson are placeholders, so the programs run without any hardware. `lidar` publishes a fixed 4.2 m reading, `brake_for` does nothing, and `Motors::attach()` claims no device. Replace each with your own sensor and actuator code.
+
 ## Write a subscriber: brake
 
 `brake` reads `sensor/range` every 20 ms and brakes on it. Save it as `app/brake/src/main.rs`.
@@ -121,7 +123,7 @@ Add these three lines to the `[disk]` section of `tail.build`, then build the im
 /usr/bin/drive=drive
 ```
 
-At the shell, start the nodes in the background, in any order.
+At the shell, start the nodes in the background. Start `lidar` first, or start all three within ten seconds: an input waits up to ten seconds for its publisher, and a node that waited that long exits with an error.
 
 ```text
 lidar &

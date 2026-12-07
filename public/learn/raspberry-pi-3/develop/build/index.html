@@ -12,15 +12,15 @@
 <meta property="og:url" content="https://tailrobotics.com/learn/raspberry-pi-3/develop/build/">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0b1220" media="(prefers-color-scheme: dark)">
-<link rel="icon" type="image/svg+xml" href="/assets/81e7d46aa450/img/favicon.svg">
+<link rel="icon" type="image/svg+xml" href="/assets/19f83594a104/img/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="/assets/81e7d46aa450/css/style.css">
-<script type="module" src="/assets/81e7d46aa450/js/copy.js"></script>
-<script type="module" src="/assets/81e7d46aa450/js/reveal.js"></script>
-<script type="module" src="/assets/81e7d46aa450/js/loops.js"></script>
-<script type="module" src="/assets/81e7d46aa450/js/step-spy.js"></script>
+<link rel="stylesheet" href="/assets/19f83594a104/css/style.css">
+<script type="module" src="/assets/19f83594a104/js/copy.js"></script>
+<script type="module" src="/assets/19f83594a104/js/reveal.js"></script>
+<script type="module" src="/assets/19f83594a104/js/loops.js"></script>
+<script type="module" src="/assets/19f83594a104/js/step-spy.js"></script>
 </head>
 <body class="page-store">
 <header class="hdr">
@@ -65,6 +65,7 @@ fn lidar(#[publish(SENSOR_RANGE)] range: Out&lt;Range&gt;) {
 }
 </code></pre>
 <p>A node that reads hardware stamps its output with <code>periodic::monotonic_ns()</code>, the instant it read the device.</p>
+<p>The device calls in this lesson are placeholders, so the programs run without any hardware. <code>lidar</code> publishes a fixed 4.2 m reading, <code>brake_for</code> does nothing, and <code>Motors::attach()</code> claims no device. Replace each with your own sensor and actuator code.</p>
 <h2 id="write-a-subscriber-brake">Write a subscriber: brake</h2>
 <p><code>brake</code> reads <code>sensor/range</code> every 20 ms and brakes on it. Save it as <code>app/brake/src/main.rs</code>.</p>
 <pre><code class="language-rust">// app/brake/src/main.rs
@@ -143,7 +144,7 @@ fn drive(
 /usr/bin/brake=brake
 /usr/bin/drive=drive
 </code></pre>
-<p>At the shell, start the nodes in the background, in any order.</p>
+<p>At the shell, start the nodes in the background. Start <code>lidar</code> first, or start all three within ten seconds: an input waits up to ten seconds for its publisher, and a node that waited that long exits with an error.</p>
 <pre><code class="language-text">lidar &amp;
 brake &amp;
 drive &amp;

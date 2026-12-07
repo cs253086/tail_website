@@ -12,15 +12,15 @@
 <meta property="og:url" content="https://tailrobotics.com/learn/qemu/develop/build/">
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0b1220" media="(prefers-color-scheme: dark)">
-<link rel="icon" type="image/svg+xml" href="/assets/81e7d46aa450/img/favicon.svg">
+<link rel="icon" type="image/svg+xml" href="/assets/19f83594a104/img/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
-<link rel="stylesheet" href="/assets/81e7d46aa450/css/style.css">
-<script type="module" src="/assets/81e7d46aa450/js/copy.js"></script>
-<script type="module" src="/assets/81e7d46aa450/js/reveal.js"></script>
-<script type="module" src="/assets/81e7d46aa450/js/loops.js"></script>
-<script type="module" src="/assets/81e7d46aa450/js/step-spy.js"></script>
+<link rel="stylesheet" href="/assets/19f83594a104/css/style.css">
+<script type="module" src="/assets/19f83594a104/js/copy.js"></script>
+<script type="module" src="/assets/19f83594a104/js/reveal.js"></script>
+<script type="module" src="/assets/19f83594a104/js/loops.js"></script>
+<script type="module" src="/assets/19f83594a104/js/step-spy.js"></script>
 </head>
 <body class="page-store">
 <header class="hdr">
@@ -42,7 +42,7 @@
     </div>
 <h1 id="build-the-robot">Build the robot</h1>
 <h2 id="write-a-publisher">Write a publisher</h2>
-<p>A node declares its output on the parameter that publishes it. This one publishes a range reading every 20 ms. Save it as <code>/publisher.py</code>, as you saved the counter.</p>
+<p>A node declares its output on the parameter that publishes it. This one publishes a range reading every 20 ms. Save it as <code>/publisher.py</code>, as you saved the counter. The reading is simulated, a range that grows with the count, so it needs no sensor.</p>
 <pre><code class="language-python">from periodic import periodic, publish, run, monotonic_ns, Skip, Topic
 from tail_messages import Range, RANGE_INFRARED
 
@@ -138,7 +138,7 @@ def drive(odometry=subscribe(ODOMETRY, stale_after=&quot;50ms&quot;),
 
 run()
 </code></pre>
-<p>Run any of your nodes the way you ran the counter, in the background with <code>&amp;</code>. Start them in any order: a safe-lane input waits up to ten seconds for its publisher, and a kernel-lane input opens at once.</p>
+<p>Run any of your nodes the way you ran the counter, in the background with <code>&amp;</code>. Start the publisher first, or start them all within ten seconds: a safe-lane input waits up to ten seconds for its publisher, and a node that waited that long exits with an error. A kernel-lane input opens at once.</p>
 
     <div class="tutorial-next"><span class="flow-who">You finished the path</span><a href="/learn/qemu/develop/plan/">Back: Plan the robot</a><a href="/docs/periodic-framework-python/">Read the reference</a></div>
   </article>
