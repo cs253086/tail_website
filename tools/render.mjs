@@ -677,15 +677,16 @@ ${html}
   });
 }
 
-// What a developer does here, in the order they do it: who acts and what is
-// handed over. Payments and payouts do not exist yet, so the last step is drawn
+// What a developer does here, in the order they do it, and who acts at each
+// step. Payments and payouts do not exist yet, so the last step is drawn
 // dashed and marked "Coming", and the page says what happens today and no more.
 const SELL_FLOW = [
   ['Learn TAIL', 'You'],
-  ['Build it', 'You'],
+  ['Build Robot', 'You'],
   ['Package it', 'You'],
+  ['Publish it', 'You'],
   ['We review it', 'TAIL'],
-  ['Listed in the store', 'TAIL'],
+  ['We list it in the store', 'TAIL'],
 ];
 
 export function renderSellHome({ site }) {
@@ -711,7 +712,7 @@ export function renderSellHome({ site }) {
     <p class="store-sub">From your idea to a listed robot, in this order.</p>
     <ol class="flow">
 ${SELL_FLOW.map(([title, who], i) => `      <li class="flow-step"><span class="store-n">${i + 1}</span><strong>${esc(title)}</strong><span class="flow-who">${esc(who)}</span></li>`).join('\n')}
-      <li class="flow-step flow-later"><span class="store-n">6</span><strong>Buyers pay and download</strong><span class="flow-who">Coming</span><span>Payments are not open yet. Today we review and list.</span></li>
+      <li class="flow-step flow-later"><span class="store-n">${SELL_FLOW.length + 1}</span><strong>Buyers pay and download</strong><span class="flow-who">Coming</span><span>Payments are not open yet. Today we review and list.</span></li>
     </ol>
   </section>
   <section class="sell-video" aria-label="Animated explainer of how selling a robot works">
