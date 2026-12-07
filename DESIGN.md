@@ -414,10 +414,10 @@ and outlines there, which would not reach 4.5:1 under white. A control that can 
 | Route | Content |
 |---|---|
 | `/` | Question box, a one-line description of TAIL OS, and links into the documents. No sidebar, and no repository link (§5.0). |
-| `/` with the store on | Two choices and nothing else: "Get a robot and build it" (`/robots/`) and "Develop a robot and sell it" (`/sell/`). Each side has its own header and navigation. The store is off, and `/` is the page above, until `store.enabled` is true in the allowlist, which is set only once a real robot is listed. |
+| `/` with the store on | Two choices and nothing else: "Get a robot and build it" (`/robots/`) and "Develop a robot and Publish it" (`/develop/`). Each side has its own header and navigation. The store is off, and `/` is the page above, until `store.enabled` is true in the allowlist, which is set only once a real robot is listed. |
 | `/robots/` | The store: a featured robot, one scrolling row per category (Mobile, Arms, Sensors, Drones, Education; an empty one reads "Coming soon"), "How it works", then "Every robot includes". A robot with a `loop` shows it as a muted looping video over its still `image`, played only while in view and never under reduced motion. A robot flagged `illustration` says its video is an animation. |
 | `/category/<name>/` | The robots of one category. |
-| `/sell/` | The developer side: a five-step flow drawn at build time, a short explainer video, and a mailto to publish. Payments and payouts do not exist yet, and the page says so. |
+| `/develop/` | The developer side: six steps drawn at build time (four the developer does, two TAIL does) and a dashed seventh for payments, a short explainer video, and a mailto to publish. Payments and payouts do not exist yet, and the page says so. It was `/sell/` until 2026-12-07; `/sell/` and `/sell` redirect to it (301, `_redirects`). |
 | `/learn/` | "Where will TAIL OS run?": one card per platform (§9.4). |
 | `/learn/<platform>/<page>/` | One page of that platform's path: Install is a lesson, Development a hub of big stage cards. |
 | `/learn/<platform>/develop/<stage>/` | One lesson of Development (first node, plan the robot, build the robot). |

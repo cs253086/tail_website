@@ -106,6 +106,10 @@ describe('renderRedirects', () => {
     );
   });
 
+  it('sends a page that moved, with or without its trailing slash, to its new address', () => {
+    expect(renderRedirects(docs, [['/sell/', '/develop/']])).toBe('/sell/ /develop/ 301\n/sell /develop/ 301\n');
+  });
+
   it('writes nothing when no page has an alias', () => {
     expect(renderRedirects(docs)).toBe('');
   });

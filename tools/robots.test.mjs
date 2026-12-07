@@ -155,7 +155,7 @@ describe('store home', () => {
   it('uses the builder header: brand, Robots, How it works and a link across to selling, with no search box', () => {
     expect(html).toContain('<span>TAIL</span><span class="brand-sub">Robots</span>');
     expect(html).toContain('href="/robots/#how">How it works</a>');
-    expect(html).toContain('href="/sell/">Sell a robot</a>');
+    expect(html).toContain('href="/develop/">Sell a robot</a>');
     expect(html).not.toContain('hdr-cta');
     expect(html).not.toContain('hdr-search');
   });
@@ -227,8 +227,8 @@ describe('the two sides of the store', () => {
     expect(choose.match(/class="choose-card"/g)).toHaveLength(2);
     expect(choose).toContain('href="/robots/"');
     expect(choose).toContain('Get a robot and build it');
-    expect(choose).toContain('href="/sell/"');
-    expect(choose).toContain('Develop a robot and sell it');
+    expect(choose).toContain('href="/develop/"');
+    expect(choose).toContain('Develop a robot and Publish it');
   });
 
   it('keeps the front page to the two choices: no navigation, no footer, no tab bar', () => {
@@ -241,7 +241,7 @@ describe('the two sides of the store', () => {
     expect(sell).toContain('href="/learn/">Learn TAIL</a>');
     expect(sell).toContain('href="/robots/">Get a robot</a>');
     expect(sell).toMatch(/class="hdr-cta" href="mailto:support@tailrobotics.com[^"]*">Publish a robot<\/a>/);
-    expect(sell).toContain('<h1 id="sell-title">Develop a robot and sell it.</h1>');
+    expect(sell).toContain('<h1 id="sell-title">Develop a robot and Publish it.</h1>');
     expect(sell.match(/class="flow-step"/g)).toHaveLength(6);
     expect(sell).toContain('<strong>Learn TAIL</strong><span class="flow-who">You</span></li>');
     expect(sell).toContain('<strong>Publish it</strong><span class="flow-who">You</span></li>');

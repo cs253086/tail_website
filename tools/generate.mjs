@@ -202,7 +202,7 @@ for (const doc of docs) {
 // robots are returned; a draft is validated but never published.
 const robots = loadRobots(join(ROOT, 'content', 'robots'));
 // With the store on, the home page offers its two sides (/robots/ to build,
-// /sell/ to develop); the documentation home is what the site shows until a
+// /develop/ to develop); the documentation home is what the site shows until a
 // robot is ready to be listed.
 write(
   join(PUBLIC, 'index.html'),
@@ -213,7 +213,7 @@ write(join(PUBLIC, 'ask', 'index.html'), renderAsk({ site, docs, questions }));
 write(join(PUBLIC, 'docs', 'index.html'), renderDocsIndex({ site, docs }));
 if (storeEnabled) {
   write(join(PUBLIC, 'robots', 'index.html'), renderStoreHome({ site, robots }));
-  write(join(PUBLIC, 'sell', 'index.html'), renderSellHome({ site }));
+  write(join(PUBLIC, 'develop', 'index.html'), renderSellHome({ site }));
   write(join(PUBLIC, 'learn', 'index.html'), renderLearnHome({ site, platforms }));
   for (const platform of readyPlatforms) {
     platform.lessons.forEach((lesson, i) => {
@@ -263,7 +263,7 @@ write(
   }),
 );
 
-const urls = ['/', '/docs/', ...docs.map((doc) => `/docs/${doc.slug}/`), ...(storeEnabled ? ['/robots/', '/sell/', '/learn/', ...readyPlatforms.flatMap((platform) => [...platform.lessons.map((lesson) => lesson.path), ...platform.pages.filter((page) => page.stages).map((page) => `/learn/${platform.slug}/${page.slug}/`)])] : []), ...(storeEnabled ? robots.map((robot) => `/robots/${robot.slug}/`) : []), ...(storeEnabled ? CATEGORIES.filter((name) => robots.some((robot) => robot.category === name)).map((name) => `/category/${name.toLowerCase()}/`) : [])];
+const urls = ['/', '/docs/', ...docs.map((doc) => `/docs/${doc.slug}/`), ...(storeEnabled ? ['/robots/', '/develop/', '/learn/', ...readyPlatforms.flatMap((platform) => [...platform.lessons.map((lesson) => lesson.path), ...platform.pages.filter((page) => page.stages).map((page) => `/learn/${platform.slug}/${page.slug}/`)])] : []), ...(storeEnabled ? robots.map((robot) => `/robots/${robot.slug}/`) : []), ...(storeEnabled ? CATEGORIES.filter((name) => robots.some((robot) => robot.category === name)).map((name) => `/category/${name.toLowerCase()}/`) : [])];
 write(
   join(PUBLIC, 'sitemap.xml'),
   `<?xml version="1.0" encoding="UTF-8"?>
@@ -299,7 +299,10 @@ write(
 `,
 );
 
-write(join(PUBLIC, '_redirects'), renderRedirects(docs));
+// Pages that moved keep their old address working. The developer side was at
+// /sell/ until it became /develop/.
+const MOVED_STORE_PAGES = [['/sell/', '/develop/']];
+write(join(PUBLIC, '_redirects'), renderRedirects(docs, storeEnabled ? MOVED_STORE_PAGES : []));
 
 // Tests live beside the code they cover; they are not part of the site.
 // --- downloads -------------------------------------------------------------

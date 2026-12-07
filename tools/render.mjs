@@ -115,12 +115,13 @@ function sidebar({ docs, activeSlug }) {
 </aside>`;
 }
 
-// Cloudflare Pages `_redirects`. Each alias is listed with and without its
-// trailing slash, because a citation copied from a source file can lose it.
-export function renderRedirects(docs) {
-  return docs
-    .filter((doc) => doc.alias)
-    .flatMap((doc) => [doc.alias, doc.alias.slice(0, -1)].map((from) => `${from} /docs/${doc.slug}/ 301`))
+// Cloudflare Pages `_redirects`: each document's alias, then each page that
+// moved, as [old address, new address]. An old address is listed with and
+// without its trailing slash, because a citation copied from a source file can
+// lose it.
+export function renderRedirects(docs, moved = []) {
+  return [...docs.filter((doc) => doc.alias).map((doc) => [doc.alias, `/docs/${doc.slug}/`]), ...moved]
+    .flatMap(([from, to]) => [from, from.slice(0, -1)].map((old) => `${old} ${to} 301`))
     .map((line) => `${line}\n`)
     .join('');
 }
@@ -351,17 +352,17 @@ function thumbnail(robot, size = '') {
 const PUBLISH_MAIL = 'mailto:support@tailrobotics.com?subject=List%20a%20robot';
 
 // The store has two sides, picked on the front page: building a robot from the
-// store (/robots/) and developing one to sell (/sell/). Each side has its own
+// store (/robots/) and developing one to sell (/develop/). Each side has its own
 // header, with one link across to the other. The documentation header and its
 // question box belong to /docs/.
 const SIDE_NAV = {
   build: [
     ['/robots/#robots', 'Robots', true],
     ['/robots/#how', 'How it works', true],
-    ['/sell/', 'Sell a robot', false],
+    ['/develop/', 'Sell a robot', false],
   ],
   sell: [
-    ['/sell/#how', 'How it works', true],
+    ['/develop/#how', 'How it works', true],
     ['/learn/', 'Learn TAIL', false],
     ['/robots/', 'Get a robot', false],
   ],
@@ -385,7 +386,7 @@ ${links}${cta}
 function storeNav(active) {
   const links = [
     ['/robots/', 'Robots', 'home'],
-    ['/sell/', 'Sell', 'sell'],
+    ['/develop/', 'Sell', 'sell'],
     ['/ask/', 'Ask', 'ask'],
   ];
   return links
@@ -414,7 +415,7 @@ ${storeFooter()}
 function storeFooter() {
   return `<footer class="store-foot">
   <a href="/robots/">Robots</a>
-  <a href="/sell/">Sell a robot</a>
+  <a href="/develop/">Sell a robot</a>
   <a href="mailto:support@tailrobotics.com">Support</a>
 </footer>`;
 }
@@ -443,7 +444,7 @@ function robotCard(robot) {
 const categorySlug = (category) => category.toLowerCase();
 
 // "Your robot here" ends every grid, as the invitation to list one.
-const LIST_TILE = `      <a class="robot-card robot-invite" href="/sell/">
+const LIST_TILE = `      <a class="robot-card robot-invite" href="/develop/">
         <strong>Your robot here</strong>
         <span class="robot-note">Built something that works? Send it to us and we will review it for listing.</span>
       </a>`;
@@ -537,9 +538,9 @@ ${EVERYTHING.map(([label, note]) => `      <li><strong>${esc(label)}</strong><sp
       <h2 id="share-title">Built a robot? Share it.</h2>
       <p>Send the print files, manual, parts list, software and safety notes. We review them and list the robot.</p>
     </div>
-    <a class="robot-get" href="/sell/">Sell a robot</a>
+    <a class="robot-get" href="/develop/">Sell a robot</a>
   </section>
-  <p class="store-dev">Developing for TAIL Robots? <a href="/sell/">Start here</a>, read <a href="/docs/">the documentation</a> or <a href="/ask/">ask a question</a>.</p>`,
+  <p class="store-dev">Developing for TAIL Robots? <a href="/develop/">Start here</a>, read <a href="/docs/">the documentation</a> or <a href="/ask/">ask a question</a>.</p>`,
   });
 }
 
@@ -551,7 +552,7 @@ export function renderChooseHome({ site }) {
     site,
     side: 'choose',
     title: 'TAIL — robots you can build on TAIL OS',
-    description: 'Get a robot from the store and build it, or develop a robot and sell it, on TAIL OS.',
+    description: 'Get a robot from the store and build it, or develop a robot and publish it, on TAIL OS.',
     canonical: `${site.origin}/`,
     main: `  <section class="choose" aria-labelledby="choose-title">
     <h1 id="choose-title">What would you like to do?</h1>
@@ -562,9 +563,9 @@ export function renderChooseHome({ site }) {
         <span>Pick a robot from the store. It comes with print files, a manual, a parts list, software and build steps.</span>
         <span class="choose-go">Browse robots</span>
       </a>
-      <a class="choose-card" href="/sell/">
+      <a class="choose-card" href="/develop/">
         <svg class="choose-art" viewBox="0 0 240 110" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="40" cy="55" r="18"/><circle cx="120" cy="55" r="18"/><circle cx="200" cy="55" r="18" stroke-dasharray="3 9"/><path d="M60 55h40M140 55h40" /><path d="M34 55l5 5 9-10" stroke-width="4"/><path d="M114 55l5 5 9-10" stroke-width="4"/></svg>
-        <strong>Develop a robot and sell it</strong>
+        <strong>Develop a robot and Publish it</strong>
         <span>Learn TAIL, package your robot, and have it reviewed and listed in the store.</span>
         <span class="choose-go">Start developing</span>
       </a>
@@ -693,13 +694,13 @@ export function renderSellHome({ site }) {
   return storeShell({
     site,
     side: 'sell',
-    title: 'Develop a robot and sell it — TAIL',
+    title: 'Develop a robot and Publish it — TAIL',
     description: 'Build a robot on TAIL OS, package it with print files, a manual, a parts list and software, and have it reviewed and listed.',
-    canonical: `${site.origin}/sell/`,
+    canonical: `${site.origin}/develop/`,
     active: 'sell',
     main: `  <section class="store-hero store-hero-solo" aria-labelledby="sell-title">
     <div class="store-hero-text">
-      <h1 id="sell-title">Develop a robot and sell it.</h1>
+      <h1 id="sell-title">Develop a robot and Publish it.</h1>
       <p>Build it on TAIL Robot Platform, package it so anyone can build it again, and we review and list it in the store. Payments and payouts are not open yet: write to us and we will tell you when they are.</p>
       <div class="store-cta">
         <a class="robot-get" href="${PUBLISH_MAIL}">Publish a robot</a>
