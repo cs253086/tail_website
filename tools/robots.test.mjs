@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { RobotError, loadRobots, validateRobot } from './robots.mjs';
-import { renderCategoryPage, renderChooseHome, renderOverviewPage, OVERVIEW_STEPS, renderRobotPage, renderSellHome, renderStoreHome } from './render.mjs';
+import { renderCategoryPage, renderChooseHome, renderOverviewPage,  renderRobotPage, renderSellHome, renderStoreHome } from './render.mjs';
 
 const site = { origin: 'https://tailrobotics.com', version: 'v0.9.0', assets: '/assets/abc', buildId: 'abc' };
 
@@ -291,8 +291,8 @@ describe('the overview page', () => {
     expect(html.indexOf('lidar → brake → drive')).toBeLessThan(platform);
   });
 
-  it('then lists the four steps and leads on to the tutorials', () => {
-    expect(html.match(/class="flow-step"/g)).toHaveLength(OVERVIEW_STEPS.length);
+  it('leads on to the tutorials', () => {
+    expect(html).not.toContain('How it works');
     expect(html).toContain('<a class="robot-get" href="/learn/">Get Started</a>');
     expect(html).toContain('<link rel="canonical" href="https://tailrobotics.com/overview/">');
   });

@@ -732,17 +732,9 @@ export const OVERVIEW_PLATFORM = {
   hardware: ['Hardware platform', 'e.g. Raspberry Pi 3 (or QEMU)'],
 };
 
-export const OVERVIEW_STEPS = [
-  ['Write nodes', 'Each node does one job: read a sensor, decide, drive.'],
-  ['Connect them', 'A node publishes a topic. Any node can read it.'],
-  ['Run it', 'TAIL OS starts the nodes on your board. Try it in QEMU first.'],
-  ['Publish it', 'Package the robot. We review it and list it in the store.'],
-];
-
 export function renderOverviewPage({ site }) {
   const box = (kind, [title, text]) => `<div class="ov-box ov-${kind}"><strong>${esc(title)}</strong><span>${esc(text)}</span></div>`;
   const { nodes, framework, os, hardware } = OVERVIEW_PLATFORM;
-  const steps = OVERVIEW_STEPS.map(([title, text], i) => `      <li class="flow-step"><span class="store-n">${i + 1}</span><strong>${esc(title)}</strong><span class="flow-desc">${esc(text)}</span></li>`).join('\n');
   return storeShell({
     site,
     side: 'sell',
@@ -777,12 +769,6 @@ export function renderOverviewPage({ site }) {
       <span class="ov-arrow" aria-hidden="true">▼</span>
       ${box('hardware', hardware)}
     </div>
-  </section>
-  <section class="store-how" aria-labelledby="steps-title">
-    <h2 id="steps-title">How it works</h2>
-    <ol class="flow">
-${steps}
-    </ol>
   </section>`,
   });
 }
