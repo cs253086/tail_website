@@ -4,6 +4,7 @@
 
 import { buildNavTree } from './nav.mjs';
 import { CATEGORIES } from './robots.mjs';
+import { DEVELOP_PATHS } from './tutorials.mjs';
 
 export function esc(text) {
   return String(text)
@@ -614,25 +615,39 @@ export function renderLearnHome({ site, platforms }) {
   });
 }
 
-// A page of the path that is a whole category of its own (Development): its
-// stages as big cards in order, each opening its lesson.
-export function renderStageHub({ site, platform, hub }) {
-  const cards = hub.stages.map((stage) => `      <li class="top-box is-stage"><a class="top-label" href="${esc(pagePath(platform, hub))}${esc(stage.slug)}/">${esc(stage.title)}</a><span class="top-note">${esc(stage.outcome)}</span></li>`).join('\n');
+// Development is a whole category of its own, so its page offers two paths:
+// the lessons in order, and learning from a robot example. The lessons keep
+// their addresses under the hub (/develop/first-node/); the two paths are pages
+// beside them.
+const card = (href, title, note) => `      <li class="top-box is-stage"><a class="top-label" href="${esc(href)}">${esc(title)}</a><span class="top-note">${esc(note)}</span></li>`;
+
+// `view` is the hub itself ('paths') or one of its two paths.
+export function renderStageHub({ site, platform, hub, view = 'paths' }) {
+  const base = pagePath(platform, hub);
+  const path = DEVELOP_PATHS.find((entry) => entry.slug === view);
+  const heading = path ? path.title : hub.title;
+  const lead = path ? path.outcome : hub.outcome;
+  const cards = view === 'in-order'
+    ? hub.stages.map((stage) => card(`${base}${stage.slug}/`, stage.title, stage.outcome)).join('\n')
+    : view === 'examples'
+      ? '      <li class="top-box is-upcoming"><span class="top-label">Coming soon</span><span class="top-note">Robot examples are being written. Until then, learn in order.</span></li>'
+      : DEVELOP_PATHS.map((entry) => card(`${base}${entry.slug}/`, entry.title, entry.outcome)).join('\n');
+  const back = path ? ` · <a href="${esc(base)}">${esc(hub.title)}</a>` : '';
   return storeShell({
     site,
     side: 'sell',
-    title: `${hub.title}, ${platform.name} — Learn TAIL`,
-    description: hub.outcome,
-    canonical: `${site.origin}${pagePath(platform, hub)}`,
+    title: `${heading}, ${platform.name} — Learn TAIL`,
+    description: lead,
+    canonical: `${site.origin}${base}${path ? `${path.slug}/` : ''}`,
     active: 'sell',
     main: `  <section class="store-hero store-hero-solo" aria-labelledby="hub-title">
     <div class="store-hero-text">
-      <p class="tutorial-back"><a href="/learn/">Change platform</a> · ${esc(platform.name)}</p>
-      <h1 id="hub-title">${esc(hub.title)}</h1>
-      <p>${esc(hub.outcome)}</p>
+      <p class="tutorial-back"><a href="/learn/">Change platform</a> · ${esc(platform.name)}${back}</p>
+      <h1 id="hub-title">${esc(heading)}</h1>
+      <p>${esc(lead)}</p>
     </div>
   </section>
-  <section class="store-how learn-flow" aria-label="${esc(hub.title)} stages">
+  <section class="store-how learn-flow" aria-label="${esc(heading)}">
     <ol class="top-row">
 ${cards}
     </ol>
@@ -667,7 +682,7 @@ export function renderTutorialPage({ site, platform, page, html, previous, next 
     extraHead: `<script type="module" src="${esc(site.assets)}/js/step-spy.js"></script>\n`,
     main: `  <article class="doc tutorial">
     <div class="tutorial-nav">
-      <p class="tutorial-back"><a href="/learn/">Change platform</a> · ${esc(platform.name)}${page.hub ? ` · <a href="${pagePath(platform, page.hub)}">${esc(page.hub.title)}</a>` : ''} · Needs: ${esc(platform.needs)}</p>
+      <p class="tutorial-back"><a href="/learn/">Change platform</a> · ${esc(platform.name)}${page.hub ? ` · <a href="${pagePath(platform, page.hub)}">${esc(page.hub.title)}</a> · <a href="${pagePath(platform, page.hub)}in-order/">Learn in order</a>` : ''} · Needs: ${esc(platform.needs)}</p>
       ${stepBar(html)}
     </div>
 ${html}

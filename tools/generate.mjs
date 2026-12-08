@@ -16,7 +16,7 @@ import { assertAllowlisted, assertNotLfsPointer, gzipDownload, rewriteLink, vali
 import { assertRedacted, compileRules, redact } from './redact.mjs';
 import { buildIndex } from './bm25.mjs';
 import { chunkMarkdown } from './chunk.mjs';
-import { lessons, loadPlatforms, verifyPlatform } from './tutorials.mjs';
+import { DEVELOP_PATHS, lessons, loadPlatforms, verifyPlatform } from './tutorials.mjs';
 import { diagramFenceRule, diagramSources, renderDiagrams } from './diagram.mjs';
 import { renderAsk, renderCategoryPage, renderChooseHome, renderDoc, renderDocsIndex, renderHome, renderNotFound, renderRedirects, renderLearnHome, renderOverviewPage, renderRobotPage, renderSellHome, renderStageHub, renderStoreHome, renderTutorialPage } from './render.mjs';
 import { CATEGORIES, loadRobots } from './robots.mjs';
@@ -222,6 +222,7 @@ if (storeEnabled) {
     });
     for (const hub of platform.pages.filter((page) => page.stages)) {
       write(join(PUBLIC, 'learn', platform.slug, hub.slug, 'index.html'), renderStageHub({ site, platform, hub }));
+      for (const { slug } of DEVELOP_PATHS) write(join(PUBLIC, 'learn', platform.slug, hub.slug, slug, 'index.html'), renderStageHub({ site, platform, hub, view: slug }));
     }
   }
   for (const robot of robots) {
@@ -264,7 +265,7 @@ write(
   }),
 );
 
-const urls = ['/', '/docs/', ...docs.map((doc) => `/docs/${doc.slug}/`), ...(storeEnabled ? ['/robots/', '/develop/', '/overview/', '/learn/', ...readyPlatforms.flatMap((platform) => [...platform.lessons.map((lesson) => lesson.path), ...platform.pages.filter((page) => page.stages).map((page) => `/learn/${platform.slug}/${page.slug}/`)])] : []), ...(storeEnabled ? robots.map((robot) => `/robots/${robot.slug}/`) : []), ...(storeEnabled ? CATEGORIES.filter((name) => robots.some((robot) => robot.category === name)).map((name) => `/category/${name.toLowerCase()}/`) : [])];
+const urls = ['/', '/docs/', ...docs.map((doc) => `/docs/${doc.slug}/`), ...(storeEnabled ? ['/robots/', '/develop/', '/overview/', '/learn/', ...readyPlatforms.flatMap((platform) => [...platform.lessons.map((lesson) => lesson.path), ...platform.pages.filter((page) => page.stages).flatMap((page) => [`/learn/${platform.slug}/${page.slug}/`, ...DEVELOP_PATHS.map(({ slug }) => `/learn/${platform.slug}/${page.slug}/${slug}/`)])])] : []), ...(storeEnabled ? robots.map((robot) => `/robots/${robot.slug}/`) : []), ...(storeEnabled ? CATEGORIES.filter((name) => robots.some((robot) => robot.category === name)).map((name) => `/category/${name.toLowerCase()}/`) : [])];
 write(
   join(PUBLIC, 'sitemap.xml'),
   `<?xml version="1.0" encoding="UTF-8"?>

@@ -420,6 +420,7 @@ and outlines there, which would not reach 4.5:1 under white. A control that can 
 | `/develop/` | The developer side: six steps drawn at build time (four the developer does, two TAIL does) and a dashed seventh for payments, and a mailto to publish. Payments and payouts do not exist yet, and the page says so. It was `/sell/` until 2026-12-07; `/sell/` and `/sell` redirect to it (301, `_redirects`). |
 | `/learn/` | "Where will TAIL OS run?": one card per platform (§9.4). |
 | `/learn/<platform>/<page>/` | One page of that platform's path: Install is a lesson, Development a hub of big stage cards. |
+| `/learn/<platform>/develop/in-order/`, `/learn/<platform>/develop/examples/` | The two paths of Development: the stage cards in order, and robot examples ("Coming soon"). |
 | `/learn/<platform>/develop/<stage>/` | One lesson of Development (first node, plan the robot, build the robot). |
 | `/robots/<slug>/` | One page per listed robot: what it is, its safety notes before anything else, "What's in the box" (3D-printing files, manual, parts list, software, and the build steps), what you need, then the steps. A draft is validated but never built. |
 | `/404.html` | The documentation shell with a route back in. Replaces the error document the retired Apache config provided. |
@@ -602,10 +603,13 @@ anywhere; on a phone the pills stay on one line and scroll sideways inside the b
 next and a link to the reference. The pure logic of the platform choice is in
 `learn-flow.js` and tested.
 
-**Development is a hub.** It is a whole category, so its page (`/learn/<platform>/develop/`) is a vertical flow of big
-cards, one per stage, in the style of `/learn/`. Each card opens a lesson at `/learn/<platform>/develop/<stage>/`
-with its own numbered step pills. In `index.json` the page lists `stages` instead of being a markdown file; each stage
-is `content/tutorials/<platform>/develop/<stage>.md`. Next and Back walk the lessons in order: Install, then each stage.
+**Development is a hub with two paths.** It is a whole category, so its page (`/learn/<platform>/develop/`) is a vertical
+flow of two big cards in the style of `/learn/`: "Learn in order" (`.../develop/in-order/`) and "Learn from a robot
+example" (`.../develop/examples/`); `DEVELOP_PATHS` in `tools/tutorials.mjs` names them, and `in-order` and `examples`
+are reserved, so no stage may use them. The in-order page holds one card per stage; each opens a lesson at
+`/learn/<platform>/develop/<stage>/` with its own numbered step pills. The examples page says "Coming soon" until example
+lessons exist. In `index.json` the Development page lists `stages` instead of being a markdown file; each stage is
+`content/tutorials/<platform>/develop/<stage>.md`. Next and Back walk the lessons in order: Install, then each stage.
 
 **Without the script it is plain links.** Each platform choice links to its first page, and a reader without
 JavaScript reaches the other stage by Next at the end of the page. A page has at least two steps, each with a code block

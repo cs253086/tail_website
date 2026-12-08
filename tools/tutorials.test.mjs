@@ -73,6 +73,7 @@ describe('loadPlatforms', () => {
     ['a page that cites nothing', () => index([entry({ pages: [pageEntry({ docs: [] })] })]), /must cite the documents/],
     ['a ready platform with no pages', () => index([entry({ pages: [] })]), /must list its pages/],
     ['a repeated platform slug', () => index([entry({ status: 'soon' }), entry({ status: 'soon' })]), /listed twice/],
+    ['a stage named after a path of Development', () => index([entry({ pages: [pageEntry({ stages: [{ slug: 'examples', title: 'T', outcome: 'O', docs: ['d'] }] })] })]), /path of the Development page/],
     ['a repeated page slug', () => index([entry({ pages: [pageEntry(), pageEntry()] })]), /listed twice/],
   ])('refuses %s', (_name, arrange, message) => {
     writeFileSync(join(dir, 'qemu', 'install.md'), GOOD);
@@ -130,16 +131,27 @@ describe('learn pages', () => {
     expect(hub).not.toContain('step-spy');
   });
 
-  it('opens a Development hub of big cards, one per stage, each linking to its lesson', () => {
+  it('opens a Development hub of two big path cards, and the lessons in order on a page of their own', () => {
     const developing = { slug: 'develop', title: 'Development', outcome: 'Nodes.', stages: [
       { slug: 'first-node', title: 'Your first node', outcome: 'A counter.', docs: ['periodic'] },
       { slug: 'build', title: 'Build the robot', outcome: 'Three nodes.', docs: ['periodic'] },
     ] };
-    const out = renderStageHub({ site, platform: platforms[0], hub: developing });
-    expect(out).toContain('<h1 id="hub-title">Development</h1>');
-    expect(out).toContain('<li class="top-box is-stage"><a class="top-label" href="/learn/qemu/develop/first-node/">Your first node</a><span class="top-note">A counter.</span></li>');
-    expect(out).toContain('href="/learn/qemu/develop/build/">Build the robot</a>');
-    expect(out).not.toMatch(/\sstyle="/);
+    const top = renderStageHub({ site, platform: platforms[0], hub: developing });
+    expect(top).toContain('<h1 id="hub-title">Development</h1>');
+    expect(top).toContain('<a class="top-label" href="/learn/qemu/develop/in-order/">Learn in order</a>');
+    expect(top).toContain('<a class="top-label" href="/learn/qemu/develop/examples/">Learn from a robot example</a>');
+    expect(top).not.toContain('Your first node');
+
+    const ordered = renderStageHub({ site, platform: platforms[0], hub: developing, view: 'in-order' });
+    expect(ordered).toContain('<h1 id="hub-title">Learn in order</h1>');
+    expect(ordered).toContain('<li class="top-box is-stage"><a class="top-label" href="/learn/qemu/develop/first-node/">Your first node</a><span class="top-note">A counter.</span></li>');
+    expect(ordered).toContain('href="/learn/qemu/develop/build/">Build the robot</a>');
+    expect(ordered).toContain('<link rel="canonical" href="https://tailrobotics.com/learn/qemu/develop/in-order/">');
+
+    const examples = renderStageHub({ site, platform: platforms[0], hub: developing, view: 'examples' });
+    expect(examples).toContain('<h1 id="hub-title">Learn from a robot example</h1>');
+    expect(examples).toContain('Coming soon');
+    for (const out of [top, ordered, examples]) expect(out).not.toMatch(/\sstyle="/);
     const lesson = lessons({ slug: 'qemu', pages: [pages[0], developing] }).map((entry) => entry.path);
     expect(lesson).toEqual(['/learn/qemu/install/', '/learn/qemu/develop/first-node/', '/learn/qemu/develop/build/']);
   });

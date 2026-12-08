@@ -17,6 +17,13 @@ export class TutorialError extends Error {}
 const STATUSES = ['ready', 'soon'];
 const SLUG = /^[a-z0-9][a-z0-9-]*$/;
 
+export const DEVELOP_PATHS = [
+  { slug: 'in-order', title: 'Learn in order', outcome: 'Start with TAIL, then plan a robot and build it, one lesson after another.' },
+  { slug: 'examples', title: 'Learn from a robot example', outcome: 'Take a finished robot apart, then change it into yours.' },
+];
+
+const RESERVED_STAGE_SLUGS = DEVELOP_PATHS.map((entry) => entry.slug);
+
 // Fenced blocks as { info, lines }. Only fences that start at the margin count.
 export function fences(markdown) {
   const found = [];
@@ -83,6 +90,7 @@ export function loadPlatforms(dir) {
       const stages = page.stages.map((stage) => {
         const failStage = (rule) => failPage(`stage ${stage?.slug ?? '?'}: ${rule}`);
         if (stageSlugs.has(stage?.slug)) failStage('slug is listed twice');
+        if (RESERVED_STAGE_SLUGS.includes(stage?.slug)) failStage('slug is a path of the Development page');
         stageSlugs.add(stage?.slug);
         return lesson(stage, `${platform.slug}/${page.slug}/${stage.slug}`, join(dir, platform.slug, page.slug, `${stage.slug}.md`), failStage);
       });
