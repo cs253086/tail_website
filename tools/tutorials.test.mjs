@@ -141,9 +141,11 @@ describe('learn pages', () => {
     expect(top).toContain('<a class="top-label" href="/learn/qemu/develop/in-order/">Learn in order</a>');
     expect(top).toContain('<a class="top-label" href="/learn/qemu/develop/examples/">Learn from a robot example</a>');
     expect(top).not.toContain('Your first node');
+    expect(top).toContain('<ol class="top-row top-row-paths">');
 
     const ordered = renderStageHub({ site, platform: platforms[0], hub: developing, view: 'in-order' });
     expect(ordered).toContain('<h1 id="hub-title">Learn in order</h1>');
+    expect(ordered).not.toContain('top-row-paths');
     expect(ordered).toContain('<li class="top-box is-stage"><a class="top-label" href="/learn/qemu/develop/first-node/">Your first node</a><span class="top-note">A counter.</span></li>');
     expect(ordered).toContain('href="/learn/qemu/develop/build/">Build the robot</a>');
     expect(ordered).toContain('<link rel="canonical" href="https://tailrobotics.com/learn/qemu/develop/in-order/">');

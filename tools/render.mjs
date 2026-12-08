@@ -648,7 +648,7 @@ export function renderStageHub({ site, platform, hub, view = 'paths' }) {
     </div>
   </section>
   <section class="store-how learn-flow" aria-label="${esc(heading)}">
-    <ol class="top-row">
+    <ol class="top-row${path ? '' : ' top-row-paths'}">
 ${cards}
     </ol>
   </section>

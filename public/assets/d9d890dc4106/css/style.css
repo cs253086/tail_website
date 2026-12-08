@@ -1096,3 +1096,11 @@ a.top-label::after { content: ""; position: absolute; inset: 0; border-radius: 2
 .top-box.is-stage { transition: transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1); }
 .top-box.is-stage:hover { transform: translateY(-4px); }
 @media (prefers-reduced-motion: reduce) { .top-box.is-stage { transition: none; } }
+
+/* The two paths of Development sit side by side, split by a thin bar. */
+.top-row.top-row-paths, .store-how ol.top-row.top-row-paths { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px; }
+.top-row-paths .top-box:not(:first-child)::before { content: ""; left: -25px; top: 0; bottom: 0; width: 2px; height: auto; transform: none; background: var(--s-ink-3); opacity: 0.5; }
+@media (max-width: 700px) {
+  .top-row.top-row-paths, .store-how ol.top-row.top-row-paths { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .top-row-paths .top-box:not(:first-child)::before { display: none; }
+}
