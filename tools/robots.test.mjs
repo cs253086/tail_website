@@ -273,11 +273,11 @@ describe('the two sides of the store', () => {
 describe('the overview page', () => {
   const html = renderOverviewPage({ site });
 
-  it('draws TAIL OS inside TAIL Robot Platform, with the hardware platform outside both', () => {
+  it('draws TAIL OS inside TAIL Robot Platform, with the robot nodes above it and the hardware platform below', () => {
     const platform = html.indexOf('aria-label="TAIL Robot Platform"');
     const os = html.indexOf('aria-label="TAIL OS"');
     const hardware = html.indexOf('Hardware platform');
-    const platformEnd = html.indexOf('<span class="ov-arrow"');
+    const platformEnd = html.indexOf('<span class="ov-arrow"', os);
     expect(platform).toBeGreaterThan(0);
     expect(os).toBeGreaterThan(platform);
     expect(os).toBeLessThan(platformEnd);
@@ -288,7 +288,7 @@ describe('the overview page', () => {
       expect(at, layer).toBeLessThan(platformEnd);
     }
     expect(html.indexOf('<strong>Framework</strong>')).toBeGreaterThan(platform);
-    expect(html.indexOf('lidar → brake → drive')).toBeLessThan(os);
+    expect(html.indexOf('lidar → brake → drive')).toBeLessThan(platform);
   });
 
   it('then lists the four steps and leads on to the tutorials', () => {

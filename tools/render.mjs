@@ -762,9 +762,10 @@ export function renderOverviewPage({ site }) {
   <section class="store-how" aria-labelledby="stack-title">
     <h2 id="stack-title">Software Hierarchy</h2>
     <div class="ov-diagram">
+      ${box('nodes', nodes)}
+      <span class="ov-arrow" aria-hidden="true">▼</span>
       <div class="ov-platform" role="group" aria-label="TAIL Robot Platform">
         <p class="ov-label">TAIL Robot Platform</p>
-        ${box('nodes', nodes)}
         ${box('framework', framework)}
         <div class="ov-os" role="group" aria-label="${esc(os[0])}">
           <p class="ov-label">${esc(os[0])}</p>
@@ -773,7 +774,7 @@ export function renderOverviewPage({ site }) {
           </div>
         </div>
       </div>
-      <span class="ov-arrow" aria-hidden="true">▲</span>
+      <span class="ov-arrow" aria-hidden="true">▼</span>
       ${box('hardware', hardware)}
     </div>
   </section>
